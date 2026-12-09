@@ -1,0 +1,12 @@
+{
+  "name": "ra-park-ui-repo",
+  "private": true,
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "codegen": "pnpm --filter ra-park-ui codegen",
+    "lint": "pnpm --filter ra-park-ui lint",
+    "test": "pnpm --filter ra-park-ui test",
+    "typecheck": "pnpm --filter ra-park-ui typecheck",
+    "demo": "pnpm --filter ra-park-ui demo"
+  }
+}
