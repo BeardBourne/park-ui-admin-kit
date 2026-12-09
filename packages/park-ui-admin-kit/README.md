@@ -1,5 +1,8 @@
 # park-ui-admin-kit
 
+[![CI](https://github.com/BeardBourne/park-ui-admin-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/BeardBourne/park-ui-admin-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 A react-admin admin kit built on [ra-core](https://github.com/marmelab/react-admin), [Ark UI](https://ark-ui.com),
 [Panda CSS](https://panda-css.com) and [Park UI](https://park-ui.com) 1.x recipes: CRUD pages, a data table, forms,
 dialogs, record history and actions, scoping, access control, Cognito sign-in, CSV/XLSX export and i18n. It is a port
