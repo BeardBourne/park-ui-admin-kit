@@ -1,6 +1,7 @@
 # park-ui-admin-kit
 
 [![CI](https://github.com/BeardBourne/park-ui-admin-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/BeardBourne/park-ui-admin-kit/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/park-ui-admin-kit.svg)](https://www.npmjs.com/package/park-ui-admin-kit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 A react-admin admin kit built on [ra-core](https://github.com/marmelab/react-admin), [Ark UI](https://ark-ui.com),
