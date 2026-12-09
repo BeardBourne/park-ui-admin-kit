@@ -1,6 +1,6 @@
 {
   "name": "park-ui-admin-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "A react-admin admin kit built on ra-core, Ark UI and Panda CSS, with Park UI 1.x recipes. A port of Marmelab's Shadcn Admin Kit. Not affiliated with Park UI or Marmelab.",
   "keywords": [
