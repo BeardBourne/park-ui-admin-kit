@@ -1,0 +1,148 @@
+{
+  "name": "park-ui-admin-kit",
+  "version": "0.1.0",
+  "private": false,
+  "description": "A react-admin admin kit built on ra-core, Ark UI and Panda CSS, with Park UI 1.x recipes. A port of Marmelab's Shadcn Admin Kit. Not affiliated with Park UI or Marmelab.",
+  "keywords": [
+    "admin",
+    "admin-kit",
+    "ark-ui",
+    "components",
+    "headless",
+    "panda-css",
+    "park-ui",
+    "ra-core",
+    "react",
+    "react-admin",
+    "ui-kit"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BeardBourne/park-ui-admin-kit.git",
+    "directory": "packages/park-ui-admin-kit"
+  },
+  "homepage": "https://github.com/BeardBourne/park-ui-admin-kit#readme",
+  "bugs": {
+    "url": "https://github.com/BeardBourne/park-ui-admin-kit/issues"
+  },
+  "files": [
+    "src",
+    "panda",
+    "styled-system",
+    "docs",
+    "LICENSE",
+    "README.md",
+    "PORTING.md",
+    "THIRD_PARTY_NOTICES.md",
+    "!panda/**/*.test.ts",
+    "!panda/**/*.testing.ts",
+    "!panda/extract.config.ts",
+    "!src/**/*.stories.tsx",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.testing.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cognito": "./src/cognito.ts",
+    "./xlsx": "./src/core/export/xlsx-exporter.ts",
+    "./panda": "./panda/config.ts",
+    "./preset": "./panda/preset.ts",
+    "./vite": "./panda/vite.ts",
+    "./css": {
+      "types": "./styled-system/css/index.d.mts",
+      "default": "./styled-system/css/index.mjs"
+    },
+    "./jsx": {
+      "types": "./styled-system/jsx/index.d.mts",
+      "default": "./styled-system/jsx/index.mjs"
+    },
+    "./patterns": {
+      "types": "./styled-system/patterns/index.d.mts",
+      "default": "./styled-system/patterns/index.mjs"
+    },
+    "./recipes": {
+      "types": "./styled-system/recipes/index.d.mts",
+      "default": "./styled-system/recipes/index.mjs"
+    },
+    "./tokens": {
+      "types": "./styled-system/tokens/index.d.mts",
+      "default": "./styled-system/tokens/index.mjs"
+    },
+    "./types": {
+      "types": "./styled-system/types/index.d.mts"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "prepare": "panda codegen",
+    "codegen": "panda codegen",
+    "prepack": "panda codegen",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"panda/**/*.ts\"",
+    "test": "vitest run",
+    "tsc": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "demo": "vite --config demo/vite.config.ts",
+    "sync-preset": "./scripts/sync-park-ui-preset.sh",
+    "demo:build": "vite build --config demo/vite.config.ts"
+  },
+  "dependencies": {
+    "@ark-ui/react": "5.40.0",
+    "es-toolkit": "1.53.2",
+    "lucide-react": "1.69.0",
+    "qrcode.react": "4.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@pandacss/dev": "2.6.0",
+    "@pandacss/preset-base": "2.6.0",
+    "@pandacss/preset-panda": "2.6.0",
+    "@tanstack/react-query": "5.107.1",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "aws-amplify": "6.22.2",
+    "eslint": "10.15.0",
+    "jsdom": "31.0.1",
+    "ra-core": "5.15.7",
+    "ra-data-fakerest": "5.15.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0",
+    "write-excel-file": "4.1.8"
+  },
+  "peerDependencies": {
+    "@pandacss/dev": ">=2",
+    "@pandacss/preset-base": ">=2",
+    "@pandacss/preset-panda": ">=2",
+    "@tanstack/react-query": "^5.83.0",
+    "aws-amplify": ">=6",
+    "ra-core": "^5.15.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.72.0",
+    "write-excel-file": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "aws-amplify": {
+      "optional": true
+    },
+    "write-excel-file": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "panda/**/*.ts",
+    "panda.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "lib": ["dom", "es2022"],
+    "jsx": "react-jsx",
+    "module": "es2022",
+    "paths": {
+      "park-ui-admin-kit/css": ["./styled-system/css"],
+      "park-ui-admin-kit/jsx": ["./styled-system/jsx"],
+      "park-ui-admin-kit/patterns": ["./styled-system/patterns"],
+      "park-ui-admin-kit/recipes": ["./styled-system/recipes"],
+      "park-ui-admin-kit/tokens": ["./styled-system/tokens"],
+      "park-ui-admin-kit/types": ["./styled-system/types"],
+      "*": ["./*"]
+    },
+    "moduleResolution": "bundler"
+  }
+}

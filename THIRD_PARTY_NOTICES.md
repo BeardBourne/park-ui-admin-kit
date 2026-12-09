@@ -1,6 +1,6 @@
 # Third-party notices
 
-ra-park-ui is MIT-licensed (see `LICENSE`). It includes or derives from the following MIT-licensed projects.
+park-ui-admin-kit is MIT-licensed (see `LICENSE`). It includes or derives from the following MIT-licensed projects.
 
 ## Shadcn Admin Kit
 
