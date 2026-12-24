@@ -32,3 +32,5 @@ export * as TagsInput from './tags-input';
 export * from './textarea';
 export * from './toast';
 export * from './tooltip';
+/** Whether the screen is one the sidebar and the breadcrumb treat as a phone's. */
+export { useIsMobile } from '../../hooks/use-mobile';
