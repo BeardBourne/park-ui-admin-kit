@@ -71,6 +71,7 @@ export * from './reference-many-field';
 export * from './refresh-button';
 export * from './resource-breadcrumb';
 export * from './restore-revision-button';
+export * from './revision-timeline';
 export * from './saved-queries';
 export * from './scope-switcher';
 export * from './search-input';
