@@ -56,11 +56,16 @@ describe('<ListPagination />', () => {
   it('keeps the focus on the button that led to the last page, which then does nothing', async () => {
     const setPage = vi.fn();
     renderPagination({ total: 20, page: 2, setPage });
+    // Ark's pager takes one press in a tick, from the one after it was drawn.
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    await tick();
     const button = next();
     button?.focus();
     expect(document.activeElement).toBe(button);
     expect(button?.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(button!);
+    await tick();
+    expect(setPage).not.toHaveBeenCalled();
     const previous = screen.getByRole('button', { name: 'Previous' });
     expect(previous.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(previous);

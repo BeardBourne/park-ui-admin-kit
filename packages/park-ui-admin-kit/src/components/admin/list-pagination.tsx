@@ -128,6 +128,7 @@ export function ListPagination({
           pageSize={currentPerPage}
           page={page}
           onPageChange={(details) =>
+            // A press at the last page reports the page one is on.
             details.page === page ? undefined : setPage(details.page)
           }
           siblingCount={1}
