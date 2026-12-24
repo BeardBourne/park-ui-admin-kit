@@ -145,7 +145,7 @@ const { open, dialogProps } = useDialogToggle();
 Views for the record history of [record history](#record-history) (data convention and
 `withRecordHistory` there):
 
-- `RecordHistory`: the record's revisions as a timeline (date, author, message). Selecting one shows what it changed,
+- `RecordHistory`: the record's revisions as a timeline (date, author, message). Opening one shows what it changed,
   or how it differs from the current record, and offers `RestoreRevisionButton`. Use it beside the form of an
   `<Edit>` or `<Show>`.
 - `RecordHistoryButton`: the same timeline in a drawer.
@@ -170,6 +170,39 @@ Views for the record history of [record history](#record-history) (data conventi
     <RecordHistory omitFields={['updatedAt']} />
   </div>
 </Edit>
+```
+
+An `action` other than `create`, `update` and `delete`, such as an `import` that the server writes, is shown under the
+name of its message, `ra_park_ui.history.action.import`.
+
+`RecordHistory` is made of parts that also work alone, for versions that come from an API of your own, or whose changes
+are better said in words than field by field:
+
+- `RevisionTimeline`: the entries. `renderDetails` is what an open one shows, `renderSummary` what stands under a closed
+  one; `canOpen` leaves an entry shut, for example one whose data was erased.
+- `RevisionComparison`: the choice between "Previous" and "Current"; its children are the differences from what is
+  chosen.
+- `ValueChange`: one change with its old and new value, for a `<dl>` of your own.
+
+```tsx
+<RevisionTimeline
+  aria-label="Price history"
+  revisions={versions} // { id, date, action, message, … }, newest first
+  renderSummary={(version, previous) => sentencesOf(previous, version)}
+  renderDetails={(version, previous) => (
+    <>
+      <RevisionComparison>
+        {(target) => (
+          <Changes
+            from={target === 'previous' ? previous : today}
+            to={version}
+          />
+        )}
+      </RevisionComparison>
+      <RestoreButton version={version} />
+    </>
+  )}
+/>
 ```
 
 Messages are under `ra_park_ui.history.*` in `defaultMessages`. See `demo/history.tsx`.
