@@ -174,6 +174,35 @@ Views for the record history of [record history](#record-history) (data conventi
 
 Messages are under `ra_park_ui.history.*` in `defaultMessages`. See `demo/history.tsx`.
 
+## Basic parts
+
+For a page of your own that none of the kit's components fits, `park-ui-admin-kit/ui` has the Park UI parts the kit is
+made of: `Alert`, `Button`, `Card`, `Dialog`, `Drawer`, `Field`, `Menu`, `Select`, `Sidebar`, `Table`, `Tabs`,
+`Tooltip` and the rest of `src/components/ui`. They take the same recipes, so such a page looks like the others.
+
+```tsx
+import { Button, Card } from 'park-ui-admin-kit/ui';
+
+<Card.Root>
+  <Card.Header>
+    <Card.Title>Opening hours</Card.Title>
+    <Card.Description>Shown on the public page.</Card.Description>
+  </Card.Header>
+  <Card.Body>…</Card.Body>
+  <Card.Footer>
+    <Button loading={isSaving} onClick={save}>
+      Save
+    </Button>
+  </Card.Footer>
+</Card.Root>;
+```
+
+`Button`'s `loading` covers the label with a spinner and ignores presses until the work is done. The button keeps its
+width, its name and the keyboard's focus, which the browser's `disabled` would drop.
+
+With `staticCss: 'used'` ("Consumer Panda setup"), Panda writes the CSS of the variants it reads in your sources
+(`<Alert.Root status="success">`). List one that is known only at runtime (`status={status}`) in your own `staticCss`.
+
 ## Theming
 
 Components render with Park UI 1.x recipes under their standard names (`button`, `dialog`, `menu`, `select`,

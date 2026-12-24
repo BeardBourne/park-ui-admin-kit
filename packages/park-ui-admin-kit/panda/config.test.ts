@@ -38,6 +38,16 @@ describe('withRaParkUi', () => {
     expect(config.include).toEqual(['../kit/src/**/*.{ts,tsx}']);
   });
 
+  it('shows the box of a solid checkbox, which upstream’s theme leaves out', () => {
+    const { solid } =
+      stockParkUiPreset.theme.extend.slotRecipes.checkbox.variants.variant;
+    expect(solid.control).toMatchObject({
+      borderColor: 'border',
+      _checked: { bg: 'colorPalette.solid.bg' },
+    });
+    expect(solid.control).not.toHaveProperty('control');
+  });
+
   it('leaves the theme to the config with theme: none', () => {
     expect(withRaParkUi({}, { theme: 'none' }).presets).toEqual([
       '@pandacss/preset-base',

@@ -48,6 +48,7 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./ui": "./src/components/ui/index.ts",
     "./cognito": "./src/cognito.ts",
     "./xlsx": "./src/core/export/xlsx-exporter.ts",
     "./panda": "./panda/config.ts",
