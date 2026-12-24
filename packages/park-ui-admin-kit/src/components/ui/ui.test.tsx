@@ -1,3 +1,4 @@
+import { createListCollection } from '@ark-ui/react/collection';
 import { fireEvent, render, screen } from '@testing-library/react';
 import * as ui from 'park-ui-admin-kit/ui';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -53,6 +54,47 @@ describe('park-ui-admin-kit/ui', () => {
     expect(screen.getByText('Closed today').className).toContain(
       'alert__title'
     );
+  });
+});
+
+describe('the choices', () => {
+  it('have a label that names them', () => {
+    const { Checkbox, Combobox, RadioGroup } = ui;
+    const fruits = createListCollection({
+      items: [{ value: 'apple', label: 'Apple', isRipe: true }],
+    });
+    render(
+      <>
+        <Checkbox.Root>
+          <Checkbox.HiddenInput />
+          <Checkbox.Control>
+            <Checkbox.Indicator />
+          </Checkbox.Control>
+          <Checkbox.Label>Ripe</Checkbox.Label>
+        </Checkbox.Root>
+        <RadioGroup.Root>
+          <RadioGroup.Label>Size</RadioGroup.Label>
+          <RadioGroup.Item value="small">
+            <RadioGroup.ItemHiddenInput />
+            <RadioGroup.ItemControl />
+            <RadioGroup.ItemText>Small</RadioGroup.ItemText>
+          </RadioGroup.Item>
+        </RadioGroup.Root>
+        <Combobox.Root
+          collection={fruits}
+          onValueChange={({ items }) => items.map((item) => item.isRipe)}
+        >
+          <Combobox.Label>Fruit</Combobox.Label>
+          <Combobox.Control>
+            <Combobox.Input />
+          </Combobox.Control>
+        </Combobox.Root>
+      </>
+    );
+    expect(screen.getByRole('checkbox', { name: 'Ripe' })).toBeDefined();
+    expect(screen.getByRole('radiogroup', { name: 'Size' })).toBeDefined();
+    expect(screen.getByRole('radio', { name: 'Small' })).toBeDefined();
+    expect(screen.getByRole('combobox', { name: 'Fruit' })).toBeDefined();
   });
 });
 
