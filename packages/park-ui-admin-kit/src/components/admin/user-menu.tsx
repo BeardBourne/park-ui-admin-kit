@@ -8,6 +8,7 @@ import {
   useGetIdentity,
   useLogout,
   UserMenuContext,
+  useTranslate,
 } from 'ra-core';
 import { Children, type ReactNode, useState } from 'react';
 import * as Avatar from '../ui/avatar';
@@ -23,6 +24,7 @@ export function UserMenu({ children }: UserMenuProps) {
   const authProvider = useAuthProvider();
   const { data: identity } = useGetIdentity();
   const logout = useLogout();
+  const translate = useTranslate();
   const [open, setOpen] = useState(false);
 
   if (!authProvider) {
@@ -42,6 +44,7 @@ export function UserMenu({ children }: UserMenuProps) {
             colorPalette="gray"
             size="sm"
             className={trigger}
+            aria-label={translate('ra.auth.user_menu', { _: 'Profile' })}
           >
             <Avatar.Root size="xs">
               <Avatar.Image src={identity?.avatar} role="presentation" />
@@ -52,9 +55,11 @@ export function UserMenu({ children }: UserMenuProps) {
         <Portal>
           <Menu.Positioner>
             <Menu.Content className={content}>
-              <Menu.ItemGroup>
-                <Menu.ItemGroupLabel>{identity?.fullName}</Menu.ItemGroupLabel>
-              </Menu.ItemGroup>
+              {identity?.fullName === undefined ? null : (
+                <Menu.ItemGroup>
+                  <Menu.ItemGroupLabel>{identity.fullName}</Menu.ItemGroupLabel>
+                </Menu.ItemGroup>
+              )}
               {children}
               {Children.count(children) > 0 && <Menu.Separator />}
               <Menu.Item value="logout" onClick={() => logout()}>

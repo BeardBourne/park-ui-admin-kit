@@ -222,6 +222,11 @@ system's additions, so they work with either.
 recipes' `dropdown` is below `modal`), so these inputs work in `CreateDialog` and `EditDialog`.
 `AutocompleteInput`'s `noResultsText` replaces the listbox's 「no results」.
 
+## Languages
+
+The kit's texts are the keys of `defaultMessages`, in English: react-admin's own (`ra.*`) and the kit's (`ra_park_ui.*`).
+The names of buttons that only show an icon are among them. For another language, give your `i18nProvider` the same keys.
+
 ## Consumer Panda setup
 
 Components import their styling through the package's own name (`park-ui-admin-kit/css`, `/jsx`, `/recipes`, …), and
