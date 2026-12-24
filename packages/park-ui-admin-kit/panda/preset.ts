@@ -1,14 +1,43 @@
 import { definePreset } from '@pandacss/dev';
 import { mapValues } from 'es-toolkit';
 import { slotRecipes } from './recipes';
-import {
-  plugin as stockParkUiPlugin,
-  preset as stockParkUiPreset,
-} from './stock';
+import { plugin as stockParkUiPlugin, preset as upstreamPreset } from './stock';
+
+const { extend } = upstreamPreset.theme;
+const { checkbox } = extend.slotRecipes;
+if (checkbox.variants === undefined) {
+  throw new Error('The stock theme’s checkbox has no variants');
+}
+const { solid } = checkbox.variants.variant;
 
 // The vendored Park UI 1.x theme, shipped with the kit so the stock look needs no separate package. `withRaParkUi`
 // includes it by default; pass `theme: 'none'` to supply your own Park UI recipes instead.
-export { stockParkUiPlugin, stockParkUiPreset };
+//
+// Upstream nests the styles of the solid checkbox, its default, one level too deep. Panda drops them, and the box
+// never shows. That is mended here, because `./stock` is upstream's own copy (`scripts/sync-park-ui-preset.sh`).
+export const stockParkUiPreset = {
+  ...upstreamPreset,
+  theme: {
+    ...upstreamPreset.theme,
+    extend: {
+      ...extend,
+      slotRecipes: {
+        ...extend.slotRecipes,
+        checkbox: {
+          ...checkbox,
+          variants: {
+            ...checkbox.variants,
+            variant: {
+              ...checkbox.variants.variant,
+              solid: { ...solid, control: solid.control.control },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+export { stockParkUiPlugin };
 
 const allVariants: ['*'] = ['*'];
 
