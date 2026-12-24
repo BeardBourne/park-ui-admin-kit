@@ -1,7 +1,7 @@
 import pandacss from '@pandacss/dev/postcss';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { raParkUiViteAlias } from '../panda/vite.ts';
+import { raParkUiViteAlias } from '../panda/vite.js';
 
 const demo = import.meta.dirname;
 

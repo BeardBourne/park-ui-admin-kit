@@ -52,7 +52,7 @@
     "./xlsx": "./src/core/export/xlsx-exporter.ts",
     "./panda": "./panda/config.ts",
     "./preset": "./panda/preset.ts",
-    "./vite": "./panda/vite.ts",
+    "./vite": "./panda/vite.js",
     "./css": {
       "types": "./styled-system/css/index.d.mts",
       "default": "./styled-system/css/index.mjs"
@@ -85,7 +85,7 @@
     "prepare": "panda codegen",
     "codegen": "panda codegen",
     "prepack": "panda codegen",
-    "lint": "eslint \"src/**/*.{ts,tsx}\" \"panda/**/*.ts\"",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"panda/**/*.{ts,js}\"",
     "test": "vitest run",
     "tsc": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
