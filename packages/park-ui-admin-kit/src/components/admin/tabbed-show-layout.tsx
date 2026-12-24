@@ -18,6 +18,8 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  useEffect,
+  useRef,
   useState,
 } from 'react';
 import { isEmptyNode } from '../../lib/isEmptyNode';
@@ -28,9 +30,17 @@ const root = css({ alignItems: 'stretch' });
 const tabRow = css({
   alignItems: 'center',
   display: 'grid',
-  gridTemplateColumns: '1fr auto',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
 });
-const tabList = css({ gridColumn: '1 / -1', gridRow: '1' });
+// Tabs that do not fit, on a phone, are one row that scrolls sideways; a label never breaks.
+const tabList = css({
+  gridColumn: '1 / -1',
+  gridRow: '1',
+  overflowX: 'auto',
+  overflowY: 'hidden',
+  scrollbarWidth: 'none',
+});
+const tabTrigger = css({ flexShrink: '0', whiteSpace: 'nowrap' });
 const tabsEndClass = css({
   alignItems: 'center',
   display: 'flex',
@@ -70,6 +80,23 @@ function TabLabel({ label, count, icon }: TabProps) {
   );
 }
 
+/** Brings the selected tab into the middle of a row that is wider than its place. */
+const useSelectedTabInView = (selected: number) => {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = list.current;
+    const tab = row?.querySelector<HTMLElement>(
+      '[role=tab][aria-selected=true]'
+    );
+    if (row && tab) {
+      row.scrollTo({
+        left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2,
+      });
+    }
+  }, [selected]);
+  return list;
+};
+
 interface TabsViewProps extends Omit<TabbedShowLayoutProps, 'children'> {
   tabs: ReadonlyArray<ReactElement<TabProps>>;
   paths: ReadonlyArray<string>;
@@ -91,6 +118,7 @@ function TabsView({
   const selected = found === -1 ? 0 : found;
   const selectedTabsEnd = tabs[selected]?.props.tabsEnd;
   const hasTabsEnd = !isEmptyNode(selectedTabsEnd) || !isEmptyNode(tabsEnd);
+  const list = useSelectedTabInView(selected);
 
   return (
     <Tabs.Root
@@ -103,13 +131,13 @@ function TabsView({
       unmountOnExit
     >
       <div className={tabRow}>
-        <Tabs.List className={tabList}>
+        <Tabs.List ref={list} className={tabList}>
           {tabs.map((tab, index) => (
             <Tabs.Trigger
               key={tab.key ?? index}
               value={String(index)}
               disabled={tab.props.disabled}
-              className={tab.props.className}
+              className={cx(tabTrigger, tab.props.className)}
             >
               <TabLabel {...tab.props} />
             </Tabs.Trigger>

@@ -37,6 +37,7 @@ const itemCount = (
     ? page * pageSize + (hasNextPage ? 1 : 0)
     : total;
 
+/** The rows per page, which rows these are, and the way to the other pages when there are any. */
 export function ListPagination({
   rowsPerPageOptions = [5, 10, 25, 50],
   className,
@@ -56,6 +57,7 @@ export function ListPagination({
 
   const pageStart = (page - 1) * currentPerPage + 1;
   const pageEnd = hasNextPage ? page * currentPerPage : total;
+  const count = itemCount(total, page, currentPerPage, hasNextPage);
   const perPageOptions = createListCollection({
     items: rowsPerPageOptions.map((pageSize) => `${pageSize}`),
   });
@@ -113,43 +115,45 @@ export function ListPagination({
             : null}
         </Translate>
       </div>
-      <Pagination.Root
-        className={pager}
-        count={itemCount(total, page, currentPerPage, hasNextPage)}
-        pageSize={currentPerPage}
-        page={page}
-        onPageChange={(details) => setPage(details.page)}
-        siblingCount={1}
-        boundaryCount={1}
-        translations={{
-          prevTriggerLabel: translate('ra.navigation.previous', {
-            _: 'Previous',
-          }),
-          nextTriggerLabel: translate('ra.navigation.next', { _: 'Next' }),
-        }}
-      >
-        <Pagination.PrevTrigger asChild>
-          <IconButton variant="plain" colorPalette="gray" size="sm">
-            <ChevronLeftIcon />
-          </IconButton>
-        </Pagination.PrevTrigger>
-        <Pagination.Items
-          render={(item) => (
-            <IconButton
-              size="sm"
-              variant={item.selected ? 'outline' : 'plain'}
-              colorPalette="gray"
-            >
-              {item.value}
+      {count > currentPerPage ? (
+        <Pagination.Root
+          className={pager}
+          count={count}
+          pageSize={currentPerPage}
+          page={page}
+          onPageChange={(details) => setPage(details.page)}
+          siblingCount={1}
+          boundaryCount={1}
+          translations={{
+            prevTriggerLabel: translate('ra.navigation.previous', {
+              _: 'Previous',
+            }),
+            nextTriggerLabel: translate('ra.navigation.next', { _: 'Next' }),
+          }}
+        >
+          <Pagination.PrevTrigger asChild>
+            <IconButton variant="plain" colorPalette="gray" size="sm">
+              <ChevronLeftIcon />
             </IconButton>
-          )}
-        />
-        <Pagination.NextTrigger asChild>
-          <IconButton variant="plain" colorPalette="gray" size="sm">
-            <ChevronRightIcon />
-          </IconButton>
-        </Pagination.NextTrigger>
-      </Pagination.Root>
+          </Pagination.PrevTrigger>
+          <Pagination.Items
+            render={(item) => (
+              <IconButton
+                size="sm"
+                variant={item.selected ? 'outline' : 'plain'}
+                colorPalette="gray"
+              >
+                {item.value}
+              </IconButton>
+            )}
+          />
+          <Pagination.NextTrigger asChild>
+            <IconButton variant="plain" colorPalette="gray" size="sm">
+              <ChevronRightIcon />
+            </IconButton>
+          </Pagination.NextTrigger>
+        </Pagination.Root>
+      ) : null}
     </div>
   );
 }
