@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { css } from 'park-ui-admin-kit/css';
 import fakeRestProvider from 'ra-data-fakerest';
-import { type I18nProvider, Resource, TestMemoryRouter } from 'ra-core';
+import {
+  type I18nProvider,
+  Resource,
+  TestMemoryRouter,
+  useNotify,
+} from 'ra-core';
 import {
   beforeEach,
   describe,
@@ -10,7 +15,7 @@ import {
   onTestFinished,
   vi,
 } from 'vitest';
-import { Admin, DataTable, List } from '../../index';
+import { Admin, DataTable, List, toaster } from '../../index';
 
 /** A language that has nothing in common with English: what does not come out of it was never translated. */
 const createForeignProvider = (): I18nProvider => {
@@ -38,6 +43,15 @@ const authProvider = {
   checkError: () => Promise.resolve(),
 };
 
+function SayButton() {
+  const notify = useNotify();
+  return (
+    <button type="button" onClick={() => notify('a notice')}>
+      say
+    </button>
+  );
+}
+
 const renderList = async () => {
   render(
     <TestMemoryRouter initialEntries={['/posts']}>
@@ -55,6 +69,7 @@ const renderList = async () => {
               <DataTable>
                 <DataTable.Col source="title" />
               </DataTable>
+              <SayButton />
             </List>
           }
         />
@@ -67,7 +82,10 @@ const renderList = async () => {
 const banner = () => within(screen.getByRole('banner'));
 
 describe('<Layout />', () => {
-  beforeEach(() => localStorage.clear()); // it remembers the language
+  beforeEach(() => {
+    localStorage.clear(); // it remembers the language
+    toaster.remove();
+  });
 
   it.each(['button', 'link', 'checkbox', 'combobox', 'navigation'])(
     'names every %s in the language of the page',
@@ -79,7 +97,7 @@ describe('<Layout />', () => {
         .filter((element) => !translated.includes(element));
       // The app's own title is the app's to name.
       expect(others.map(({ textContent }) => textContent)).toEqual(
-        role === 'link' ? ['Posts admin'] : []
+        role === 'link' ? ['Posts admin'] : role === 'button' ? ['say'] : []
       );
     }
   );
@@ -94,6 +112,21 @@ describe('<Layout />', () => {
       '«xx:ra_park_ui.layout.theme_dark»',
       '«xx:ra_park_ui.layout.theme_system»',
     ]);
+  });
+
+  it('names the notices, and the button that closes one', async () => {
+    await renderList();
+    fireEvent.click(screen.getByRole('button', { name: 'say' }));
+    expect(await screen.findByText('«xx:a notice»')).toBeDefined();
+    expect(
+      screen.getByRole('region', {
+        name: '«xx:ra_park_ui.layout.notifications»',
+        hidden: true,
+      })
+    ).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: '«xx:ra.action.close»', hidden: true })
+    ).toBeDefined();
   });
 
   it('gives the focus back to the language button, which the new language makes anew', async () => {

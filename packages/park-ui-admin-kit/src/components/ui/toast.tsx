@@ -85,7 +85,11 @@ export function Toaster() {
             </Stack>
             {options.closable ? (
               <CloseTrigger asChild>
-                <CloseButton size="sm" />
+                {/* Ark names it in English, which only a name given here goes before. */}
+                <CloseButton
+                  size="sm"
+                  aria-label={translate('ra.action.close', { _: 'Close' })}
+                />
               </CloseTrigger>
             ) : null}
           </Root>
