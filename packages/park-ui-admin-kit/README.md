@@ -174,11 +174,6 @@ Views for the record history of [record history](#record-history) (data conventi
 
 Messages are under `ra_park_ui.history.*` in `defaultMessages`. See `demo/history.tsx`.
 
-## Languages
-
-The kit's texts are the keys of `defaultMessages`, in English: react-admin's own (`ra.*`) and the kit's (`ra_park_ui.*`).
-The names of buttons that only show an icon are among them. For another language, give your `i18nProvider` the same keys.
-
 ## Theming
 
 Components render with Park UI 1.x recipes under their standard names (`button`, `dialog`, `menu`, `select`,
@@ -197,6 +192,11 @@ system's additions, so they work with either.
 `AutocompleteInput`, `AutocompleteArrayInput` and `SelectInput` sit at the `popover` z-index, above dialogs (the
 recipes' `dropdown` is below `modal`), so these inputs work in `CreateDialog` and `EditDialog`.
 `AutocompleteInput`'s `noResultsText` replaces the listbox's 「no results」.
+
+## Languages
+
+The kit's texts are the keys of `defaultMessages`, in English: react-admin's own (`ra.*`) and the kit's (`ra_park_ui.*`).
+The names of buttons that only show an icon are among them. For another language, give your `i18nProvider` the same keys.
 
 ## Consumer Panda setup
 
