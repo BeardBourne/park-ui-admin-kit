@@ -1,8 +1,8 @@
 // Ported from Shadcn Admin Kit (https://github.com/marmelab/shadcn-admin-kit), MIT.
 import { Portal } from '@ark-ui/react/portal';
-import { css } from 'park-ui-admin-kit/css';
+import { css, cx } from 'park-ui-admin-kit/css';
 import { EllipsisIcon } from 'lucide-react';
-import { Translate } from 'ra-core';
+import { Translate, useTranslate } from 'ra-core';
 import {
   Children,
   type ComponentProps,
@@ -19,6 +19,15 @@ import * as Dialog from '../ui/dialog';
 import { Separator } from '../ui/separator';
 
 const divider = css({ h: '4', mr: '4' });
+// One line, in which the page's own name is the part that is cut short.
+const trail = css({ minW: '0' });
+const trailList = css({ whiteSpace: 'nowrap' });
+const pageItem = css({ minW: '0' });
+const pageName = css({
+  display: 'block',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
 const drawerList = css({
   display: 'grid',
   gap: '1',
@@ -42,10 +51,17 @@ const useBreadcrumbPortal = () =>
 export function BreadcrumbTrail({ children, className, ref }: BreadcrumbProps) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
+  const translate = useTranslate();
   const items = Children.toArray(children);
   return (
-    <BaseBreadcrumb.Root ref={ref} className={className}>
-      <BaseBreadcrumb.List>
+    <BaseBreadcrumb.Root
+      ref={ref}
+      className={cx(trail, className)}
+      aria-label={translate('ra_park_ui.layout.breadcrumb', {
+        _: 'breadcrumb',
+      })}
+    >
+      <BaseBreadcrumb.List className={trailList}>
         {isMobile && items.length > 2 ? (
           <Fragment>
             <BaseBreadcrumb.Item>
@@ -58,7 +74,10 @@ export function BreadcrumbTrail({ children, className, ref }: BreadcrumbProps) {
                     variant="plain"
                     colorPalette="gray"
                     size="xs"
-                    aria-label="Toggle Menu"
+                    aria-label={translate(
+                      'ra.navigation.breadcrumb_drawer_title',
+                      { _: 'Navigate to' }
+                    )}
                   >
                     <EllipsisIcon />
                   </IconButton>
@@ -135,8 +154,8 @@ const BreadcrumbItem = BaseBreadcrumb.Item;
 /** The current page: the last, unlinked breadcrumb. */
 function BreadcrumbPage({ children, ...props }: ComponentProps<'span'>) {
   return (
-    <BaseBreadcrumb.Item>
-      <BaseBreadcrumb.Link asChild aria-current="page">
+    <BaseBreadcrumb.Item className={pageItem}>
+      <BaseBreadcrumb.Link asChild aria-current="page" className={pageName}>
         <span {...props}>{children}</span>
       </BaseBreadcrumb.Link>
     </BaseBreadcrumb.Item>

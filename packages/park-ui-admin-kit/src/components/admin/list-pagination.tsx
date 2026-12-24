@@ -5,6 +5,7 @@ import { css, cx } from 'park-ui-admin-kit/css';
 import { isNil } from 'es-toolkit';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Translate, useListPaginationContext, useTranslate } from 'ra-core';
+import { useId } from 'react';
 import { IconButton } from '../ui/button';
 import * as Pagination from '../ui/pagination';
 import * as Select from '../ui/select';
@@ -45,6 +46,7 @@ export function ListPagination({
   className?: string;
 }) {
   const translate = useTranslate();
+  const perPageId = useId();
   const {
     hasNextPage,
     page,
@@ -63,7 +65,7 @@ export function ListPagination({
   return (
     <div className={cx(wrapper, className)}>
       <div className={perPage}>
-        <p className={perPageLabel}>
+        <p className={perPageLabel} id={perPageId}>
           <Translate i18nKey="ra.navigation.page_rows_per_page">
             Rows per page
           </Translate>
@@ -77,7 +79,7 @@ export function ListPagination({
           positioning={{ placement: 'top' }}
         >
           <Select.Control>
-            <Select.Trigger>
+            <Select.Trigger aria-labelledby={perPageId}>
               <Select.ValueText />
               <Select.IndicatorGroup>
                 <Select.Indicator />
@@ -122,6 +124,12 @@ export function ListPagination({
         siblingCount={1}
         boundaryCount={1}
         translations={{
+          rootLabel: translate('ra_park_ui.layout.pages', { _: 'Pages' }),
+          itemLabel: ({ page: item }) =>
+            translate('ra.navigation.page', {
+              page: item,
+              _: 'Go to page %{page}',
+            }),
           prevTriggerLabel: translate('ra.navigation.previous', {
             _: 'Previous',
           }),

@@ -18,14 +18,16 @@ const header = css({
   alignItems: 'center',
   display: 'flex',
   flexShrink: '0',
-  gap: '2',
+  gap: { base: '0', md: '2' },
   h: '12',
-  px: '4',
+  px: { base: '2', md: '4' },
 });
+// It may shrink: a long name is cut short, and never pushes the buttons off a phone's screen.
 const breadcrumbSlot = css({
   alignItems: 'center',
   display: 'flex',
   flex: '1',
+  minW: '0',
 });
 const content = css({
   display: 'flex',
