@@ -37,6 +37,12 @@ const itemCount = (
     ? page * pageSize + (hasNextPage ? 1 : 0)
     : total;
 
+// `disabled`, which Ark sets at the first and last page, would take the keyboard's focus off the button that led there.
+const endOfPages = (isEnd: boolean) => ({
+  disabled: false,
+  'aria-disabled': isEnd || undefined,
+});
+
 /** The rows per page, which rows these are, and the way to the other pages when there are any. */
 export function ListPagination({
   rowsPerPageOptions = [5, 10, 25, 50],
@@ -121,7 +127,9 @@ export function ListPagination({
           count={count}
           pageSize={currentPerPage}
           page={page}
-          onPageChange={(details) => setPage(details.page)}
+          onPageChange={(details) =>
+            details.page === page ? undefined : setPage(details.page)
+          }
           siblingCount={1}
           boundaryCount={1}
           translations={{
@@ -132,7 +140,12 @@ export function ListPagination({
           }}
         >
           <Pagination.PrevTrigger asChild>
-            <IconButton variant="plain" colorPalette="gray" size="sm">
+            <IconButton
+              variant="plain"
+              colorPalette="gray"
+              size="sm"
+              {...endOfPages(page <= 1)}
+            >
               <ChevronLeftIcon />
             </IconButton>
           </Pagination.PrevTrigger>
@@ -148,7 +161,12 @@ export function ListPagination({
             )}
           />
           <Pagination.NextTrigger asChild>
-            <IconButton variant="plain" colorPalette="gray" size="sm">
+            <IconButton
+              variant="plain"
+              colorPalette="gray"
+              size="sm"
+              {...endOfPages(page * currentPerPage >= count)}
+            >
               <ChevronRightIcon />
             </IconButton>
           </Pagination.NextTrigger>

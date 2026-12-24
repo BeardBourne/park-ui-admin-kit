@@ -341,6 +341,7 @@ export function SelectInput(props: SelectInputProps) {
           onClear={() => inputField.onChange(emptyValue)}
         />
         <InputHelperText helperText={helperText} />
+        <FormError />
       </FormField>
       {createElement}
     </>

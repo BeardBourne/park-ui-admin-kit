@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   CoreAdminContext,
   ListPaginationContext,
   type ListPaginationContextValue,
 } from 'ra-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { i18nProvider } from '../../lib/i18nProvider';
 import { ListPagination } from './list-pagination';
 
@@ -51,5 +51,20 @@ describe('<ListPagination />', () => {
     unmount();
     renderPagination({ total: -1, page: 2, hasPreviousPage: true });
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDefined();
+  });
+
+  it('keeps the focus on the button that led to the last page, which then does nothing', async () => {
+    const setPage = vi.fn();
+    renderPagination({ total: 20, page: 2, setPage });
+    const button = next();
+    button?.focus();
+    expect(document.activeElement).toBe(button);
+    expect(button?.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button!);
+    const previous = screen.getByRole('button', { name: 'Previous' });
+    expect(previous.getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(previous);
+    await waitFor(() => expect(setPage).toHaveBeenCalled());
+    expect(setPage.mock.calls).toEqual([[1]]);
   });
 });

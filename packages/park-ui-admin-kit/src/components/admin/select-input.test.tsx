@@ -55,6 +55,24 @@ describe('<SelectInput />', () => {
     await waitFor(() => expect(trigger().textContent).toContain('They/Them'));
   });
 
+  it('should say why its value is refused', async () => {
+    render(
+      <Wrapper>
+        <SelectInput
+          source="gender"
+          choices={genders}
+          optionText="label"
+          defaultValue=""
+          validate={() => 'Not this one'}
+        />
+        <button type="submit">Save</button>
+      </Wrapper>
+    );
+    expect(screen.queryByText('Not this one')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Not this one')).toBeDefined();
+  });
+
   it('should offer to clear the value, but not one that is required', () => {
     const { rerender } = render(
       <Wrapper>
