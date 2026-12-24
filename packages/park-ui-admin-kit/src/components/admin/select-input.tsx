@@ -334,13 +334,14 @@ export function SelectInput(props: SelectInputProps) {
           placeholder={typeof emptyLabel === 'string' ? emptyLabel : undefined}
           disabled={inputField.disabled}
           clearLabel={
-            hasValue
+            hasValue && !isRequired
               ? translate('ra.action.clear_input_value', { _: 'Clear value' })
               : undefined
           }
           onClear={() => inputField.onChange(emptyValue)}
         />
         <InputHelperText helperText={helperText} />
+        <FormError />
       </FormField>
       {createElement}
     </>

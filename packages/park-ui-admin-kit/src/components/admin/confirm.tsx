@@ -2,11 +2,12 @@
 import { Portal } from '@ark-ui/react/portal';
 import { AlertCircle, CheckCircle } from 'lucide-react';
 import { useTranslate } from 'ra-core';
-import type {
-  ComponentType,
-  MouseEvent,
-  MouseEventHandler,
-  ReactNode,
+import {
+  type ComponentType,
+  type MouseEvent,
+  type MouseEventHandler,
+  type ReactNode,
+  useRef,
 } from 'react';
 import { Button } from '../ui/button';
 import { CloseButton } from '../ui/close-button';
@@ -26,11 +27,21 @@ export function Confirm(props: ConfirmProps) {
     CancelIcon = AlertCircle,
     onClose,
     onConfirm,
+    finalFocusEl,
     titleTranslateOptions = {},
     contentTranslateOptions = {},
   } = props;
 
   const translate = useTranslate();
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // The element that got the focus can have gone, or have been disabled, while the dialog went.
+  const focusWhenLost = () => {
+    const active = document.activeElement;
+    if (active === document.body || contentRef.current?.contains(active)) {
+      finalFocusEl?.()?.focus();
+    }
+  };
 
   const handleConfirm = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -38,11 +49,17 @@ export function Confirm(props: ConfirmProps) {
   };
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={() => onClose()}>
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={() => onClose()}
+      finalFocusEl={finalFocusEl}
+      onExitComplete={focusWhenLost}
+    >
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
           <Dialog.Content
+            ref={contentRef}
             className={className}
             onClick={(e) => e.stopPropagation()}
           >
@@ -104,6 +121,11 @@ export interface ConfirmProps {
   loading?: boolean;
   onClose: () => void;
   onConfirm: MouseEventHandler;
+  /**
+   * What gets the focus when the dialog has closed; by default what had it before. For a question that takes away the
+   * very button it was asked from, such as removing a row.
+   */
+  finalFocusEl?: () => HTMLElement | null;
   title: ReactNode;
   /**
    * @deprecated use `titleTranslateOptions` and `contentTranslateOptions` instead

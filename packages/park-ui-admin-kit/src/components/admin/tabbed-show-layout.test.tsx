@@ -8,7 +8,7 @@ import {
   TestMemoryRouter,
   useLocation,
 } from 'ra-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { i18nProvider } from '../../lib/i18nProvider';
 import { Admin } from './admin';
 import { RecordField } from './record-field';
@@ -74,6 +74,20 @@ const renderAt = (
 const pathname = () => screen.getByRole('status', { name: 'pathname' });
 
 describe('<TabbedShowLayout />', () => {
+  it('brings the selected tab into view when the row is wider than the screen', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollTo');
+    const place = (name: 'offsetLeft' | 'offsetWidth', value: number) =>
+      vi.spyOn(HTMLElement.prototype, name, 'get').mockReturnValue(value);
+    const places = [place('offsetLeft', 500), place('offsetWidth', 100)];
+    const width = vi
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockReturnValue(300);
+    renderAt('/posts/1/show/comments');
+    await screen.findByText('comments body');
+    expect(scrolled).toHaveBeenCalledWith({ left: 400 });
+    [scrolled, width, ...places].forEach((spy) => spy.mockRestore());
+  });
+
   it('opens on the first tab, labels tabs with their count, and puts the selected tab in the URL', async () => {
     renderAt('/posts/1/show');
     expect(await screen.findByText('summary body')).toBeDefined();
