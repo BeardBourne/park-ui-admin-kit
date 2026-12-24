@@ -8,6 +8,7 @@ const { withProvider, withContext } = createSlotRecipeContext(checkbox);
 
 export const Root = withProvider(Checkbox.Root, 'root');
 export const Control = withContext(Checkbox.Control, 'control');
+export const Label = withContext(Checkbox.Label, 'label');
 export const { HiddenInput } = Checkbox;
 
 export function Indicator(props: HTMLStyledProps<'svg'>) {

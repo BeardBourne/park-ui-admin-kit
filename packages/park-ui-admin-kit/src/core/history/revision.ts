@@ -16,7 +16,8 @@ export const revisionSchema = z.object({
   resource: z.string(),
   recordId: identifierSchema,
   date: z.coerce.date(),
-  action: z.literal(['create', 'update', 'delete']).optional(),
+  /** `create`, `update`, `delete`, or a kind of its own that a server writes, such as `import`. */
+  action: z.string().optional(),
   authorId: identifierSchema.optional(),
   authorName: z.string().optional(),
   message: z.string().optional(),
@@ -25,7 +26,7 @@ export const revisionSchema = z.object({
 
 export type Revision = z.infer<typeof revisionSchema>;
 
-type RevisionAction = NonNullable<Revision['action']>;
+type RevisionAction = 'create' | 'update' | 'delete';
 
 /** What the client writes; the provider assigns `id`. */
 export interface RevisionDraft {

@@ -1,7 +1,7 @@
 // Ported from Shadcn Admin Kit (https://github.com/marmelab/shadcn-admin-kit), MIT.
 import { css } from 'park-ui-admin-kit/css';
 import { X } from 'lucide-react';
-import { Translate, useListContext } from 'ra-core';
+import { Translate, useListContext, useTranslate } from 'ra-core';
 import type { MouseEvent, ReactNode } from 'react';
 import { IconButton } from '../ui/button';
 import * as Card from '../ui/card';
@@ -43,6 +43,7 @@ export function BulkActionsToolbar({
   children?: ReactNode;
 }) {
   const { selectedIds, onUnselectItems } = useListContext();
+  const translate = useTranslate();
   if (selectedIds.length === 0) {
     return null;
   }
@@ -56,7 +57,7 @@ export function BulkActionsToolbar({
         <IconButton
           variant="plain"
           colorPalette="gray"
-          aria-label="Unselect all"
+          aria-label={translate('ra.action.unselect', { _: 'Unselect' })}
           onClick={handleUnselectAll}
         >
           <X />

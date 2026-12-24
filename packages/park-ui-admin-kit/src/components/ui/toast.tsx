@@ -14,6 +14,7 @@ import {
 } from 'park-ui-admin-kit/jsx';
 import { icon, toast } from 'park-ui-admin-kit/recipes';
 import { CheckCircleIcon, CircleAlertIcon, CircleXIcon } from 'lucide-react';
+import { useTranslate } from 'ra-core';
 import type { ReactNode } from 'react';
 import { isEmptyNode } from '../../lib/isEmptyNode';
 import { CloseButton } from './close-button';
@@ -56,9 +57,16 @@ export const toaster = createToaster({
 });
 
 export function Toaster() {
+  const translate = useTranslate();
   return (
     <Portal>
-      <StyledToaster toaster={toaster} insetInline={{ mdDown: '4' }}>
+      <StyledToaster
+        toaster={toaster}
+        aria-label={translate('ra_park_ui.layout.notifications', {
+          _: 'Notifications',
+        })}
+        insetInline={{ mdDown: '4' }}
+      >
         {(options) => (
           <Root>
             <Indicator />
@@ -77,7 +85,11 @@ export function Toaster() {
             </Stack>
             {options.closable ? (
               <CloseTrigger asChild>
-                <CloseButton size="sm" />
+                {/* Ark names it in English, which only a name given here goes before. */}
+                <CloseButton
+                  size="sm"
+                  aria-label={translate('ra.action.close', { _: 'Close' })}
+                />
               </CloseTrigger>
             ) : null}
           </Root>

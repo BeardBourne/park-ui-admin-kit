@@ -145,7 +145,7 @@ const { open, dialogProps } = useDialogToggle();
 Views for the record history of [record history](#record-history) (data convention and
 `withRecordHistory` there):
 
-- `RecordHistory`: the record's revisions as a timeline (date, author, message). Selecting one shows what it changed,
+- `RecordHistory`: the record's revisions as a timeline (date, author, message). Opening one shows what it changed,
   or how it differs from the current record, and offers `RestoreRevisionButton`. Use it beside the form of an
   `<Edit>` or `<Show>`.
 - `RecordHistoryButton`: the same timeline in a drawer.
@@ -172,7 +172,69 @@ Views for the record history of [record history](#record-history) (data conventi
 </Edit>
 ```
 
+An `action` other than `create`, `update` and `delete`, such as an `import` that the server writes, is shown under the
+name of its message, `ra_park_ui.history.action.import`.
+
+`RecordHistory` is made of parts that also work alone, for versions that come from an API of your own, or whose changes
+are better said in words than field by field:
+
+- `RevisionTimeline`: the entries. `renderDetails` is what an open one shows, `renderSummary` what stands under a closed
+  one; `canOpen` leaves an entry shut, for example one whose data was erased.
+- `RevisionComparison`: the choice between "Previous" and "Current"; its children are the differences from what is
+  chosen.
+- `ValueChange`: one change with its old and new value, for a `<dl>` of your own.
+
+```tsx
+<RevisionTimeline
+  aria-label="Price history"
+  revisions={versions} // { id, date, action, message, … }, newest first
+  renderSummary={(version, previous) => sentencesOf(previous, version)}
+  renderDetails={(version, previous) => (
+    <>
+      <RevisionComparison>
+        {(target) => (
+          <Changes
+            from={target === 'previous' ? previous : today}
+            to={version}
+          />
+        )}
+      </RevisionComparison>
+      <RestoreButton version={version} />
+    </>
+  )}
+/>
+```
+
 Messages are under `ra_park_ui.history.*` in `defaultMessages`. See `demo/history.tsx`.
+
+## Basic parts
+
+For a page of your own that none of the kit's components fits, `park-ui-admin-kit/ui` has the Park UI parts the kit is
+made of: `Alert`, `Button`, `Card`, `Dialog`, `Drawer`, `Field`, `Menu`, `Select`, `Sidebar`, `Table`, `Tabs`,
+`Tooltip` and the rest of `src/components/ui`. They take the same recipes, so such a page looks like the others.
+
+```tsx
+import { Button, Card } from 'park-ui-admin-kit/ui';
+
+<Card.Root>
+  <Card.Header>
+    <Card.Title>Opening hours</Card.Title>
+    <Card.Description>Shown on the public page.</Card.Description>
+  </Card.Header>
+  <Card.Body>…</Card.Body>
+  <Card.Footer>
+    <Button loading={isSaving} onClick={save}>
+      Save
+    </Button>
+  </Card.Footer>
+</Card.Root>;
+```
+
+`Button`'s `loading` covers the label with a spinner and ignores presses until the work is done. The button keeps its
+width, its name and the keyboard's focus, which the browser's `disabled` would drop.
+
+With `staticCss: 'used'` ("Consumer Panda setup"), Panda writes the CSS of the variants it reads in your sources
+(`<Alert.Root status="success">`). List one that is known only at runtime (`status={status}`) in your own `staticCss`.
 
 ## Theming
 
@@ -192,6 +254,11 @@ system's additions, so they work with either.
 `AutocompleteInput`, `AutocompleteArrayInput` and `SelectInput` sit at the `popover` z-index, above dialogs (the
 recipes' `dropdown` is below `modal`), so these inputs work in `CreateDialog` and `EditDialog`.
 `AutocompleteInput`'s `noResultsText` replaces the listbox's 「no results」.
+
+## Languages
+
+The kit's texts are the keys of `defaultMessages`, in English: react-admin's own (`ra.*`) and the kit's (`ra_park_ui.*`).
+The names of buttons that only show an icon are among them. For another language, give your `i18nProvider` the same keys.
 
 ## Consumer Panda setup
 

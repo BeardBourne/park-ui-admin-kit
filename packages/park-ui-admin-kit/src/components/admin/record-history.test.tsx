@@ -55,10 +55,13 @@ function PostHistory() {
   );
 }
 
-const renderHistory = (posts: Array<Record<string, unknown>> = seed().posts) =>
+const renderHistory = (
+  posts: Array<Record<string, unknown>> = seed().posts,
+  revisions: Array<Record<string, unknown>> = seed().revisions
+) =>
   render(
     <CoreAdminContext
-      dataProvider={withRecordHistory(fakeRestProvider({ ...seed(), posts }))}
+      dataProvider={withRecordHistory(fakeRestProvider({ posts, revisions }))}
       i18nProvider={i18nProvider}
     >
       <ResourceContextProvider value="posts">
@@ -82,6 +85,23 @@ describe('<RecordHistory />', () => {
     expect(texts[1]).toContain('Alan');
     expect(texts[1]).toContain('Better title');
     expect(texts[2]).toContain('Created');
+  });
+
+  it('keeps a revision whose action is a kind of the server’s own', async () => {
+    const { revisions } = seed();
+    renderHistory(undefined, [
+      ...revisions,
+      {
+        id: 4,
+        resource: 'posts',
+        recordId: 1,
+        date: '2026-11-04T09:00:00.000Z',
+        action: 'import',
+        data: { id: 1, title: 'Third' },
+      },
+    ]);
+    await waitFor(() => expect(entries()).toHaveLength(4));
+    expect(entries()[0]?.textContent).toContain('import');
   });
 
   it('shows what a revision changed, or how it differs from now', async () => {
