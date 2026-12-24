@@ -7,12 +7,7 @@
  * resolve: { alias: raParkUiViteAlias(fileURLToPath(new URL('./styled-system', import.meta.url))) },
  * ```
  */
-export const raParkUiViteAlias = (
+export declare const raParkUiViteAlias: (
   styledSystemDir: string,
-  { extension = 'mjs' }: { extension?: 'js' | 'mjs' } = {}
-) => [
-  {
-    find: /^park-ui-admin-kit\/(css|jsx|patterns|recipes|tokens)$/,
-    replacement: `${styledSystemDir}/$1/index.${extension}`,
-  },
-];
+  options?: { extension?: 'js' | 'mjs' }
+) => Array<{ find: RegExp; replacement: string }>;

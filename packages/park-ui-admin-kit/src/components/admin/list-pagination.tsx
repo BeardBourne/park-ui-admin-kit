@@ -5,6 +5,7 @@ import { css, cx } from 'park-ui-admin-kit/css';
 import { isNil } from 'es-toolkit';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Translate, useListPaginationContext, useTranslate } from 'ra-core';
+import { useId } from 'react';
 import { IconButton } from '../ui/button';
 import * as Pagination from '../ui/pagination';
 import * as Select from '../ui/select';
@@ -37,6 +38,13 @@ const itemCount = (
     ? page * pageSize + (hasNextPage ? 1 : 0)
     : total;
 
+// `disabled`, which Ark sets at the first and last page, would take the keyboard's focus off the button that led there.
+const endOfPages = (isEnd: boolean) => ({
+  disabled: false,
+  'aria-disabled': isEnd || undefined,
+});
+
+/** The rows per page, which rows these are, and the way to the other pages when there are any. */
 export function ListPagination({
   rowsPerPageOptions = [5, 10, 25, 50],
   className,
@@ -45,6 +53,7 @@ export function ListPagination({
   className?: string;
 }) {
   const translate = useTranslate();
+  const perPageId = useId();
   const {
     hasNextPage,
     page,
@@ -56,6 +65,7 @@ export function ListPagination({
 
   const pageStart = (page - 1) * currentPerPage + 1;
   const pageEnd = hasNextPage ? page * currentPerPage : total;
+  const count = itemCount(total, page, currentPerPage, hasNextPage);
   const perPageOptions = createListCollection({
     items: rowsPerPageOptions.map((pageSize) => `${pageSize}`),
   });
@@ -63,7 +73,7 @@ export function ListPagination({
   return (
     <div className={cx(wrapper, className)}>
       <div className={perPage}>
-        <p className={perPageLabel}>
+        <p className={perPageLabel} id={perPageId}>
           <Translate i18nKey="ra.navigation.page_rows_per_page">
             Rows per page
           </Translate>
@@ -77,7 +87,7 @@ export function ListPagination({
           positioning={{ placement: 'top' }}
         >
           <Select.Control>
-            <Select.Trigger>
+            <Select.Trigger aria-labelledby={perPageId}>
               <Select.ValueText />
               <Select.IndicatorGroup>
                 <Select.Indicator />
@@ -113,43 +123,64 @@ export function ListPagination({
             : null}
         </Translate>
       </div>
-      <Pagination.Root
-        className={pager}
-        count={itemCount(total, page, currentPerPage, hasNextPage)}
-        pageSize={currentPerPage}
-        page={page}
-        onPageChange={(details) => setPage(details.page)}
-        siblingCount={1}
-        boundaryCount={1}
-        translations={{
-          prevTriggerLabel: translate('ra.navigation.previous', {
-            _: 'Previous',
-          }),
-          nextTriggerLabel: translate('ra.navigation.next', { _: 'Next' }),
-        }}
-      >
-        <Pagination.PrevTrigger asChild>
-          <IconButton variant="plain" colorPalette="gray" size="sm">
-            <ChevronLeftIcon />
-          </IconButton>
-        </Pagination.PrevTrigger>
-        <Pagination.Items
-          render={(item) => (
+      {count > currentPerPage ? (
+        <Pagination.Root
+          className={pager}
+          count={count}
+          pageSize={currentPerPage}
+          page={page}
+          onPageChange={(details) =>
+            // A press at the last page reports the page one is on.
+            details.page === page ? undefined : setPage(details.page)
+          }
+          siblingCount={1}
+          boundaryCount={1}
+          translations={{
+            rootLabel: translate('ra_park_ui.layout.pages', { _: 'Pages' }),
+            itemLabel: ({ page: item }) =>
+              translate('ra.navigation.page', {
+                page: item,
+                _: 'Go to page %{page}',
+              }),
+            prevTriggerLabel: translate('ra.navigation.previous', {
+              _: 'Previous',
+            }),
+            nextTriggerLabel: translate('ra.navigation.next', { _: 'Next' }),
+          }}
+        >
+          <Pagination.PrevTrigger asChild>
             <IconButton
-              size="sm"
-              variant={item.selected ? 'outline' : 'plain'}
+              variant="plain"
               colorPalette="gray"
+              size="sm"
+              {...endOfPages(page <= 1)}
             >
-              {item.value}
+              <ChevronLeftIcon />
             </IconButton>
-          )}
-        />
-        <Pagination.NextTrigger asChild>
-          <IconButton variant="plain" colorPalette="gray" size="sm">
-            <ChevronRightIcon />
-          </IconButton>
-        </Pagination.NextTrigger>
-      </Pagination.Root>
+          </Pagination.PrevTrigger>
+          <Pagination.Items
+            render={(item) => (
+              <IconButton
+                size="sm"
+                variant={item.selected ? 'outline' : 'plain'}
+                colorPalette="gray"
+              >
+                {item.value}
+              </IconButton>
+            )}
+          />
+          <Pagination.NextTrigger asChild>
+            <IconButton
+              variant="plain"
+              colorPalette="gray"
+              size="sm"
+              {...endOfPages(page * currentPerPage >= count)}
+            >
+              <ChevronRightIcon />
+            </IconButton>
+          </Pagination.NextTrigger>
+        </Pagination.Root>
+      ) : null}
     </div>
   );
 }

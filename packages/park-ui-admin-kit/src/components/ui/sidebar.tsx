@@ -5,6 +5,7 @@ import { css } from 'park-ui-admin-kit/css';
 import { createSlotRecipeContext } from 'park-ui-admin-kit/jsx';
 import { raSidebar } from 'park-ui-admin-kit/recipes';
 import { PanelLeftIcon } from 'lucide-react';
+import { useTranslate } from 'ra-core';
 import {
   type ComponentProps,
   createContext,
@@ -15,6 +16,7 @@ import {
 } from 'react';
 import { useIsMobile } from '../../hooks/use-mobile';
 import { type ButtonProps, IconButton } from './button';
+import { CloseButton } from './close-button';
 import * as Drawer from './drawer';
 
 const { withProvider, withContext } = createSlotRecipeContext(raSidebar);
@@ -119,6 +121,7 @@ export function Sidebar({
   side = 'left',
 }: SidebarProps) {
   const { state, isMobile, openMobile, setOpenMobile } = useSidebar();
+  const translate = useTranslate();
   return isMobile ? (
     <Drawer.Root
       open={openMobile}
@@ -129,8 +132,17 @@ export function Sidebar({
       <Portal>
         <Drawer.Backdrop />
         <Drawer.Positioner>
-          <Drawer.Content>
+          <Drawer.Content
+            aria-label={translate('ra_park_ui.layout.menu', { _: 'Menu' })}
+          >
             <Inner>{children}</Inner>
+            <Drawer.CloseTrigger asChild>
+              <CloseButton
+                aria-label={translate('ra.action.close_menu', {
+                  _: 'Close menu',
+                })}
+              />
+            </Drawer.CloseTrigger>
           </Drawer.Content>
         </Drawer.Positioner>
       </Portal>
@@ -151,12 +163,20 @@ export function Sidebar({
 }
 
 export function SidebarTrigger({ onClick, ...props }: ButtonProps) {
-  const { toggleSidebar } = useSidebar();
+  const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
+  const translate = useTranslate();
+  const isOpen = isMobile ? openMobile : open;
   return (
     <IconButton
       variant="plain"
       colorPalette="gray"
       data-slot="sidebar-trigger"
+      aria-expanded={isOpen}
+      aria-label={
+        isOpen
+          ? translate('ra.action.close_menu', { _: 'Close menu' })
+          : translate('ra.action.open_menu', { _: 'Open menu' })
+      }
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
@@ -164,7 +184,6 @@ export function SidebarTrigger({ onClick, ...props }: ButtonProps) {
       {...props}
     >
       <PanelLeftIcon />
-      <span className={css({ srOnly: true })}>Toggle Sidebar</span>
     </IconButton>
   );
 }

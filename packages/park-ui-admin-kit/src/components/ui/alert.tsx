@@ -9,6 +9,7 @@ const { withProvider, withContext } = createSlotRecipeContext(alert);
 export const Root = withProvider(ark.div, 'root', {
   defaultProps: { role: 'alert' },
 });
+export const Title = withContext(ark.h3, 'title');
 export const Description = withContext(ark.div, 'description');
 export const Content = withContext(ark.div, 'content');
 export const Indicator = withContext(ark.span, 'indicator', {

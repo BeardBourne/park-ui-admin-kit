@@ -19,6 +19,7 @@ import {
   useRecordContext,
   useResourceContext,
   useStore,
+  useTranslate,
 } from 'ra-core';
 import { isNil } from 'es-toolkit';
 import {
@@ -56,6 +57,7 @@ function DataTableHead({ children }: { children: ReactNode }) {
   const { hasBulkActions = false } = useDataTableConfigContext();
   const { onSelect } = useDataTableCallbacksContext();
   const selectedIds = useDataTableSelectedIdsContext();
+  const translate = useTranslate();
   const selectableIds = Array.isArray(data)
     ? data.map((record) => record.id)
     : [];
@@ -80,7 +82,9 @@ function DataTableHead({ children }: { children: ReactNode }) {
         {hasBulkActions ? (
           <Table.Header className={selectCell}>
             <Checkbox.Root
-              aria-label="Select all"
+              aria-label={translate('ra.action.select_all', {
+                _: 'Select all',
+              })}
               size="sm"
               variant={checkboxVariant}
               onCheckedChange={(details) =>
@@ -117,6 +121,7 @@ function DataTableRow({
   const { rowClick, handleToggleItem } = useDataTableCallbacksContext();
   const selectedIds = useDataTableSelectedIdsContext();
   const { hasBulkActions = false } = useDataTableConfigContext();
+  const translate = useTranslate();
 
   const record = useRecordContext();
   if (!record) {
@@ -162,7 +167,9 @@ function DataTableRow({
       {hasBulkActions ? (
         <Table.Cell className={selectCell} onClick={handleToggle}>
           <Checkbox.Root
-            aria-label="Select this row"
+            aria-label={translate('ra.action.select_row', {
+              _: 'Select this row',
+            })}
             size="sm"
             variant={checkboxVariant}
             checked={selectedIds?.includes(record.id) ?? false}
@@ -205,11 +212,14 @@ function DataTableBody<RecordType extends RaRecord = RaRecord>({
 }
 
 function DataTableEmpty() {
+  const translate = useTranslate();
   return (
     <Alert.Root>
       <Alert.Indicator />
       <Alert.Content>
-        <Alert.Description>No results found.</Alert.Description>
+        <Alert.Description>
+          {translate('ra.navigation.no_results', { _: 'No results found' })}
+        </Alert.Description>
       </Alert.Content>
     </Alert.Root>
   );

@@ -7,6 +7,7 @@ import { css, cx } from 'park-ui-admin-kit/css';
 import { isNil, isPrimitive } from 'es-toolkit';
 import { FieldTitle, useResourceContext, useTranslate } from 'ra-core';
 import { MoveRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 const listClass = css({ display: 'flex', flexDirection: 'column', gap: '3' });
 const labelClass = css({
@@ -55,8 +56,10 @@ const pathKey = (path: RecordPath) => path.join('.');
 const formatValue = (
   value: unknown,
   translate: ReturnType<typeof useTranslate>
-): string =>
-  typeof value === 'string'
+): string | null =>
+  isNil(value)
+    ? null
+    : typeof value === 'string'
     ? value
     : typeof value === 'number' || typeof value === 'bigint'
       ? value.toLocaleString()
@@ -76,7 +79,7 @@ function ChangedValue({
   value,
   className,
 }: {
-  value: unknown;
+  value: ReactNode;
   className: string;
 }) {
   const translate = useTranslate();
@@ -85,10 +88,39 @@ function ChangedValue({
       {translate('ra_park_ui.history.empty_value', { _: 'empty' })}
     </span>
   ) : (
-    <span className={cx(valueClass, className)}>
-      {formatValue(value, translate)}
-    </span>
+    <span className={cx(valueClass, className)}>{value}</span>
   );
+}
+
+/**
+ * One line of a list of changes: what changed, with its old and its new value. It stands in a `<dl>`, for changes that
+ * an app says in words of its own; `RecordChanges` makes the whole list from two versions of a record.
+ */
+export function ValueChange({ label, before, after }: ValueChangeProps) {
+  const translate = useTranslate();
+  return (
+    <div>
+      <dt className={labelClass}>{label}</dt>
+      <dd className={valuesClass}>
+        <ChangedValue value={before} className={beforeClass} />
+        <MoveRight
+          className={arrowClass}
+          aria-label={translate('ra_park_ui.history.changed_to', {
+            _: 'changed to',
+          })}
+        />
+        <ChangedValue value={after} className={afterClass} />
+      </dd>
+    </div>
+  );
+}
+
+export interface ValueChangeProps {
+  label: ReactNode;
+  /** `null` for no value. */
+  before: ReactNode;
+  /** `null` for no value. */
+  after: ReactNode;
 }
 
 // A run of keys gets one label, the way an input with that dotted source is labelled (`resources.<name>.fields.<path>`);
@@ -109,22 +141,18 @@ function PathLabel({
   path: RecordPath;
   resource?: string;
 }) {
-  return (
-    <dt className={labelClass}>
-      {labelEnds(path).map((prefix) => {
-        const last = prefix.at(-1);
-        return (
-          <span key={pathKey(prefix)} className={segmentClass}>
-            {typeof last === 'number' ? (
-              `#${last + 1}`
-            ) : (
-              <FieldTitle source={pathKey(prefix)} resource={resource} />
-            )}
-          </span>
-        );
-      })}
-    </dt>
-  );
+  return labelEnds(path).map((prefix) => {
+    const last = prefix.at(-1);
+    return (
+      <span key={pathKey(prefix)} className={segmentClass}>
+        {typeof last === 'number' ? (
+          `#${last + 1}`
+        ) : (
+          <FieldTitle source={pathKey(prefix)} resource={resource} />
+        )}
+      </span>
+    );
+  });
 }
 
 /**
@@ -148,19 +176,12 @@ export function RecordChangeList({
   ) : (
     <dl className={cx(listClass, className)}>
       {changes.map((change) => (
-        <div key={pathKey(change.path)}>
-          <PathLabel path={change.path} resource={resource} />
-          <dd className={valuesClass}>
-            <ChangedValue value={change.before} className={beforeClass} />
-            <MoveRight
-              className={arrowClass}
-              aria-label={translate('ra_park_ui.history.changed_to', {
-                _: 'changed to',
-              })}
-            />
-            <ChangedValue value={change.after} className={afterClass} />
-          </dd>
-        </div>
+        <ValueChange
+          key={pathKey(change.path)}
+          label={<PathLabel path={change.path} resource={resource} />}
+          before={formatValue(change.before, translate)}
+          after={formatValue(change.after, translate)}
+        />
       ))}
     </dl>
   );

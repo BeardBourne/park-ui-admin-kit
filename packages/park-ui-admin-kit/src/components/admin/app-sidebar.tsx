@@ -33,6 +33,9 @@ const brandName = css({ fontWeight: 'semibold', fontSize: 'md' });
 
 const skeleton = css({ h: '8', w: 'full' });
 
+/** The name on the link itself: beside a collapsed sidebar only its icon shows, and the text is gone. */
+const nameOfLink = (label: string) => ({ 'aria-label': label, title: label });
+
 export function DashboardMenuItem({ onClick }: { onClick?: () => void }) {
   const translate = useTranslate();
   const label = translate('ra.page.dashboard', { _: 'Dashboard' });
@@ -40,7 +43,12 @@ export function DashboardMenuItem({ onClick }: { onClick?: () => void }) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={!!match}>
-        <LinkBase to="/" onClick={onClick}>
+        <LinkBase
+          to="/"
+          onClick={onClick}
+          {...nameOfLink(label)}
+          aria-current={match ? 'page' : undefined}
+        >
           <House />
           <span>{label}</span>
         </LinkBase>
@@ -66,6 +74,7 @@ export function ResourceMenuItem({
   const to = createPath({ resource: name, type: 'list' });
   const match = useMatch({ path: to, end: false });
   const resource = resources[name];
+  const label = getResourceLabel(name, 2);
 
   if (isPending) {
     return <Skeleton className={skeleton} />;
@@ -78,13 +87,19 @@ export function ResourceMenuItem({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={!!match}>
-        <LinkBase to={to} state={{ _scrollToTop: true }} onClick={onClick}>
+        <LinkBase
+          to={to}
+          state={{ _scrollToTop: true }}
+          onClick={onClick}
+          {...nameOfLink(label)}
+          aria-current={match ? 'page' : undefined}
+        >
           {resource.icon === undefined ? (
             <List />
           ) : (
             createElement(resource.icon)
           )}
-          <span>{getResourceLabel(name, 2)}</span>
+          <span>{label}</span>
         </LinkBase>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -95,6 +110,7 @@ export function AppSidebar() {
   const hasDashboard = useHasDashboard();
   const resources = useResourceDefinitions();
   const title = useDefaultTitle();
+  const translate = useTranslate();
   const { openMobile, setOpenMobile } = useSidebar();
   const handleClick = () => {
     if (openMobile) {
@@ -107,7 +123,11 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <LinkBase to="/">
+              <LinkBase
+                to="/"
+                onClick={handleClick}
+                {...(typeof title === 'string' ? nameOfLink(title) : {})}
+              >
                 <Shell className={brandIcon} />
                 <span className={brandName}>{title}</span>
               </LinkBase>
@@ -115,25 +135,27 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {hasDashboard ? (
-                <DashboardMenuItem onClick={handleClick} />
-              ) : null}
-              {Object.keys(resources)
-                .filter((name) => resources[name]?.hasList)
-                .map((name) => (
-                  <ResourceMenuItem
-                    key={name}
-                    name={name}
-                    onClick={handleClick}
-                  />
-                ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent asChild>
+        <nav aria-label={translate('ra_park_ui.layout.menu', { _: 'Menu' })}>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {hasDashboard ? (
+                  <DashboardMenuItem onClick={handleClick} />
+                ) : null}
+                {Object.keys(resources)
+                  .filter((name) => resources[name]?.hasList)
+                  .map((name) => (
+                    <ResourceMenuItem
+                      key={name}
+                      name={name}
+                      onClick={handleClick}
+                    />
+                  ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </nav>
       </SidebarContent>
       <SidebarFooter />
     </Sidebar>
