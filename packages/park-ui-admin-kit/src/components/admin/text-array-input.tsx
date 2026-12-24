@@ -1,5 +1,6 @@
 // Ported from Shadcn Admin Kit (https://github.com/marmelab/shadcn-admin-kit), MIT.
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return -- ra-core's useInput returns an any-typed field */
+import { css } from 'park-ui-admin-kit/css';
 import {
   FieldTitle,
   type InputProps,
@@ -17,6 +18,9 @@ export type TextArrayInputProps = InputProps & {
 };
 
 const emptyArray: Array<string> = [];
+
+// Room above and below the tags, as in AutocompleteArrayInput: without it they touch the border on a second line.
+const control = css({ py: '1' });
 
 /**
  * Form input for editing an array of strings, like tags or email addresses.
@@ -86,7 +90,7 @@ export function TextArrayInput(props: TextArrayInputProps) {
         disabled={disabled}
         readOnly={readOnly}
       >
-        <TagsInput.Control>
+        <TagsInput.Control className={control}>
           <TagsInput.Items />
           <TagsInput.Input
             placeholder={values.length === 0 ? placeholder : undefined}

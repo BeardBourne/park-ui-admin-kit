@@ -1,5 +1,6 @@
 // Ported from Shadcn Admin Kit (https://github.com/marmelab/shadcn-admin-kit), MIT.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { css } from 'park-ui-admin-kit/css';
 import { CoreAdminContext, Form, ResourceContextProvider } from 'ra-core';
 import { type ReactNode, useState } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -106,6 +107,16 @@ describe('<AutocompleteArrayInput />', () => {
     expect(control?.dataset.part).toBe('control');
     expect(control?.firstElementChild?.textContent).toBe('TechRemove');
     expect(control?.lastElementChild).toBe(searchInput());
+  });
+
+  it('should keep the chips off the border when they take several lines', () => {
+    render(
+      <Wrapper>
+        <AutocompleteArrayInput source="tags" choices={initialChoices} />
+      </Wrapper>
+    );
+    const control = searchInput().parentElement;
+    expect(control?.classList.contains(css({ py: '1' }))).toBe(true);
   });
 
   it('should show the placeholder only while nothing is selected', async () => {

@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { css } from 'park-ui-admin-kit/css';
 import {
   CoreAdminContext,
   Form,
@@ -61,6 +62,12 @@ describe('<TextArrayInput />', () => {
     render(<Tags />, { wrapper: Wrapper });
     expect(screen.getByText('react')).toBeTruthy();
     expect(screen.getByText('typescript')).toBeTruthy();
+  });
+
+  it('should keep the tags off the border when they take several lines', () => {
+    render(<Tags />, { wrapper: Wrapper });
+    const control = screen.getByText('react').closest('[data-part=control]');
+    expect(control?.classList.contains(css({ py: '1' }))).toBe(true);
   });
 
   it('should add a value when pressing Enter', async () => {
