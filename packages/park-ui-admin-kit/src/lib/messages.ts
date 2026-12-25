@@ -92,6 +92,8 @@ export const defaultMessages: Record<string, string> = {
     'Page number %{page} out of boundaries',
   'ra.navigation.page_range_info': '%{offsetBegin}-%{offsetEnd} of %{total}',
   'ra.navigation.page_rows_per_page': 'Rows per page:',
+  'ra.navigation.partial_page_range_info':
+    '%{offsetBegin}-%{offsetEnd} of more than %{offsetEnd}',
   'ra.navigation.previous': 'Previous',
   'ra.notification.bad_item': 'Incorrect element',
   'ra.notification.canceled': 'Action cancelled',

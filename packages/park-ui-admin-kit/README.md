@@ -505,6 +505,19 @@ Three views for a record's page beyond `Show`'s title and fields, built on ra-co
   link. It renders in place; with `portal`, in the layout's header, as `Show`, `Edit`, `Create` and `List` do (give
   them `disableBreadcrumb` then).
 
+## Scrolling
+
+`Layout` keeps its header in place and scrolls the page below it, so the browser's window never scrolls. What browsers
+and react-admin do for the window, it does for the page: a new page begins at its top, so does the next page of a list,
+and Back and Forward lead to where one was. Under a tab or a record dialog with a path of its own the page stays where
+it is. For a link of your own that changes the path and stays on the page, say so as react-admin's links do:
+
+```tsx
+<LinkBase to="/settings/billing" state={{ _scrollToTop: false }}>
+  Billing
+</LinkBase>
+```
+
 ## Scope switcher
 
 `ScopeSwitcher` selects the current scope of [`ScopeBase`](./docs/core.md#scope-tenant) (a tenant,

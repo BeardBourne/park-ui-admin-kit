@@ -174,10 +174,14 @@ function LocationTabs(props: TabsSelectionProps) {
       selectedPath={firstSegment(splat)}
       onSelect={(path) => {
         props.onValueChange?.(path);
-        navigate({
-          pathname: pathnameOf(splatPathBase, path),
-          search: location.search,
-        });
+        navigate(
+          {
+            pathname: pathnameOf(splatPathBase, path),
+            search: location.search,
+          },
+          // The page stays, whatever its path says.
+          { state: { _scrollToTop: false } }
+        );
       }}
     />
   );

@@ -32,6 +32,9 @@ import { popupLayer } from './popup-layer';
 // Chips sit inside the control before the search input, styled like TextArrayInput's (Park UI's tagsInput), so both
 // array inputs look alike.
 const tags = tagsInput();
+// Room above and below, which the recipe leaves out: it shows as soon as the chips take a second line. One line of them
+// is as tall as before.
+const control = cx(tags.control, css({ py: '1' }));
 const removeButton = cx(
   tags.itemDeleteTrigger,
   css({ focusVisibleRing: 'inside', _disabled: { cursor: 'not-allowed' } })
@@ -279,7 +282,7 @@ export function AutocompleteArrayInput(props: AutocompleteArrayInputProps) {
           positioning={{ sameWidth: true }}
         >
           <ArkCombobox.Control
-            className={tags.control}
+            className={control}
             onPointerDown={focusInputOnControlPress}
           >
             {selectedChoices.map((choice) => (

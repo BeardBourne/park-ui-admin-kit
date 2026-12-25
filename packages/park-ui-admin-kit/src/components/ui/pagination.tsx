@@ -29,7 +29,7 @@ export function Items({ render, ellipsis, ...props }: ItemsProps) {
     page.type === 'ellipsis' ? (
       <Ellipsis asChild key={`ellipsis-${index}`} index={index} {...props}>
         {ellipsis ?? (
-          <IconButton as="span" colorPalette="gray">
+          <IconButton as="span" colorPalette="gray" variant="plain">
             <EllipsisIcon />
           </IconButton>
         )}

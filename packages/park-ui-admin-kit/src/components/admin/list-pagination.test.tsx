@@ -1,33 +1,47 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   CoreAdminContext,
+  ListContext,
+  type ListControllerResult,
   ListPaginationContext,
   type ListPaginationContextValue,
 } from 'ra-core';
+import { css } from 'park-ui-admin-kit/css';
 import { describe, expect, it, vi } from 'vitest';
 import { i18nProvider } from '../../lib/i18nProvider';
 import { ListPagination } from './list-pagination';
 
-const renderPagination = (value: Partial<ListPaginationContextValue>) =>
+const renderPagination = (
+  value: Partial<ListPaginationContextValue>,
+  rows?: number
+) =>
   render(
     <CoreAdminContext i18nProvider={i18nProvider}>
-      <ListPaginationContext.Provider
-        value={{
-          hasNextPage: false,
-          hasPreviousPage: false,
-          isLoading: false,
-          isPending: false,
-          page: 1,
-          perPage: 10,
-          resource: 'posts',
-          setPage: () => undefined,
-          setPerPage: () => undefined,
-          total: 3,
-          ...value,
-        }}
+      <ListContext.Provider
+        value={
+          rows === undefined
+            ? null
+            : ({ data: Array.from({ length: rows }) } as ListControllerResult)
+        }
       >
-        <ListPagination />
-      </ListPaginationContext.Provider>
+        <ListPaginationContext.Provider
+          value={{
+            hasNextPage: false,
+            hasPreviousPage: false,
+            isLoading: false,
+            isPending: false,
+            page: 1,
+            perPage: 10,
+            resource: 'posts',
+            setPage: () => undefined,
+            setPerPage: () => undefined,
+            total: 3,
+            ...value,
+          }}
+        >
+          <ListPagination />
+        </ListPaginationContext.Provider>
+      </ListContext.Provider>
     </CoreAdminContext>
   );
 
@@ -38,6 +52,54 @@ describe('<ListPagination />', () => {
     renderPagination({ total: 10 });
     expect(screen.getByText('1-10 of 10')).toBeDefined();
     expect(next()).toBeNull();
+  });
+
+  it.each([
+    ['is loading', { isLoading: true, isPending: true }],
+    ['could not be loaded', {}],
+  ])('says nothing of the rows while the list %s', (_, state) => {
+    const { container } = renderPagination({
+      hasNextPage: undefined,
+      hasPreviousPage: undefined,
+      total: undefined,
+      ...state,
+    });
+    expect(container.textContent).not.toMatch(/%|\d-/);
+    expect(next()).toBeNull();
+  });
+
+  it('says nothing of the rows when there are none', () => {
+    const { container } = renderPagination({ total: 0 }, 0);
+    expect(container.textContent).not.toMatch(/\d-/);
+  });
+
+  it.each([undefined, -1])(
+    'says which rows are shown when the total is not known (%s)',
+    (total) => {
+      const { unmount } = renderPagination({ total, hasNextPage: true }, 10);
+      expect(screen.getByText('1-10 of more than 10')).toBeDefined();
+      unmount();
+      // The last page tells how many there are.
+      renderPagination({ total, page: 3, hasPreviousPage: true }, 4);
+      expect(screen.getByText('21-24 of 24')).toBeDefined();
+    }
+  );
+
+  it('puts the pages on a line of their own where they do not fit beside the rest', () => {
+    const { container } = renderPagination({ total: 200, hasNextPage: true });
+    const pager = container.querySelector('[data-scope=pagination]')!;
+    expect(pager.parentElement?.classList).toContain(css({ flexWrap: 'wrap' }));
+  });
+
+  it('has an ellipsis between the pages that does not look like a button', () => {
+    const { container } = renderPagination({ total: 200, hasNextPage: true });
+    const ellipsis = container.querySelector('[data-part=ellipsis]')!;
+    const page = screen.getByRole('button', { name: 'Go to page 2' });
+    expect(ellipsis.className.split(' ')).toEqual(
+      expect.arrayContaining(
+        page.className.split(' ').filter((name) => name.startsWith('button'))
+      )
+    );
   });
 
   it('has a pager when there are more rows', () => {
