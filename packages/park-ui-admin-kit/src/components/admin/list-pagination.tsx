@@ -3,9 +3,14 @@ import { createListCollection } from '@ark-ui/react/collection';
 import { Portal } from '@ark-ui/react/portal';
 import { css, cx } from 'park-ui-admin-kit/css';
 import { isNil } from 'es-toolkit';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { Translate, useListPaginationContext, useTranslate } from 'ra-core';
-import { useId } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react';
+import {
+  ListContext,
+  Translate,
+  useListPaginationContext,
+  useTranslate,
+} from 'ra-core';
+import { useContext, useId } from 'react';
 import { IconButton } from '../ui/button';
 import * as Pagination from '../ui/pagination';
 import * as Select from '../ui/select';
@@ -27,16 +32,63 @@ const perPageSelect = css({ width: '20' });
 const range = css({ color: 'fg.muted', fontSize: 'sm' });
 const pager = css({ alignItems: 'center', display: 'flex', gap: '1' });
 
+const isUnknown = (total: number | undefined): total is undefined =>
+  isNil(total) || total === -1;
+
 // Without a known total (partial pagination), Ark's pager is told about one more page while there is a next one.
 const itemCount = (
   total: number | undefined,
   page: number,
   pageSize: number,
   hasNextPage: boolean | undefined
-) =>
-  isNil(total) || total === -1
-    ? page * pageSize + (hasNextPage ? 1 : 0)
-    : total;
+) => (isUnknown(total) ? page * pageSize + (hasNextPage ? 1 : 0) : total);
+
+/** Which rows the page shows; nothing while that is not known, as when the list is loading, or when there are none. */
+function PageRange() {
+  const translate = useTranslate();
+  const {
+    hasNextPage,
+    page,
+    perPage: pageSize,
+    total,
+  } = useListPaginationContext();
+  const rows = useContext(ListContext)?.data?.length;
+  const before = (page - 1) * pageSize;
+  // Without a known total, the last page tells how many rows there are.
+  const lastPage =
+    hasNextPage === false && rows !== undefined ? before + rows : undefined;
+  const count = isUnknown(total) ? lastPage : total;
+  if (count === undefined) {
+    return hasNextPage
+      ? translate('ra.navigation.partial_page_range_info', {
+          offsetBegin: before + 1,
+          offsetEnd: before + pageSize,
+          _: '%{offsetBegin}-%{offsetEnd} of more than %{offsetEnd}',
+        })
+      : null;
+  }
+  return count === 0
+    ? null
+    : translate('ra.navigation.page_range_info', {
+        offsetBegin: before + 1,
+        offsetEnd: Math.min(before + pageSize, count),
+        total: count,
+        _: '%{offsetBegin}-%{offsetEnd} of %{total}',
+      });
+}
+
+// The pages left out: as large as the pages beside it, and nothing to press.
+const ellipsis = (
+  <IconButton
+    as="span"
+    className={css({ pointerEvents: 'none' })}
+    colorPalette="gray"
+    size="sm"
+    variant="plain"
+  >
+    <EllipsisIcon />
+  </IconButton>
+);
 
 // `disabled`, which Ark sets at the first and last page, would take the keyboard's focus off the button that led there.
 const endOfPages = (isEnd: boolean) => ({
@@ -63,8 +115,6 @@ export function ListPagination({
     setPage,
   } = useListPaginationContext();
 
-  const pageStart = (page - 1) * currentPerPage + 1;
-  const pageEnd = hasNextPage ? page * currentPerPage : total;
   const count = itemCount(total, page, currentPerPage, hasNextPage);
   const perPageOptions = createListCollection({
     items: rowsPerPageOptions.map((pageSize) => `${pageSize}`),
@@ -110,18 +160,7 @@ export function ListPagination({
         </Select.Root>
       </div>
       <div className={range}>
-        <Translate
-          i18nKey="ra.navigation.page_range_info"
-          options={{
-            offsetBegin: pageStart,
-            offsetEnd: pageEnd,
-            total: total === -1 ? pageEnd : total,
-          }}
-        >
-          {!isNil(total)
-            ? `${pageStart}-${pageEnd} of ${total === -1 ? pageEnd : total}`
-            : null}
-        </Translate>
+        <PageRange />
       </div>
       {count > currentPerPage ? (
         <Pagination.Root
@@ -159,6 +198,7 @@ export function ListPagination({
             </IconButton>
           </Pagination.PrevTrigger>
           <Pagination.Items
+            ellipsis={ellipsis}
             render={(item) => (
               <IconButton
                 size="sm"

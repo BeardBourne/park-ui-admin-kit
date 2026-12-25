@@ -8,6 +8,7 @@ import {
   useTranslate,
 } from 'ra-core';
 import { type ReactNode, useState } from 'react';
+import { usePageStaysUnder } from './page-stays';
 import {
   RecordDialogContext,
   type RecordDialogContextValue,
@@ -86,6 +87,8 @@ export const useRecordDialogScope = ({
   const location = useLocation();
   const [pending, setPending] = useState(false);
   const [registry] = useState(createGuardRegistry);
+
+  usePageStaysUnder(control === undefined && isOpen);
 
   const steps = stepsBackToList(location);
 
