@@ -6,6 +6,7 @@ import {
   ListPaginationContext,
   type ListPaginationContextValue,
 } from 'ra-core';
+import { css } from 'park-ui-admin-kit/css';
 import { describe, expect, it, vi } from 'vitest';
 import { i18nProvider } from '../../lib/i18nProvider';
 import { ListPagination } from './list-pagination';
@@ -83,6 +84,12 @@ describe('<ListPagination />', () => {
       expect(screen.getByText('21-24 of 24')).toBeDefined();
     }
   );
+
+  it('puts the pages on a line of their own where they do not fit beside the rest', () => {
+    const { container } = renderPagination({ total: 200, hasNextPage: true });
+    const pager = container.querySelector('[data-scope=pagination]')!;
+    expect(pager.parentElement?.classList).toContain(css({ flexWrap: 'wrap' }));
+  });
 
   it('has an ellipsis between the pages that does not look like a button', () => {
     const { container } = renderPagination({ total: 200, hasNextPage: true });

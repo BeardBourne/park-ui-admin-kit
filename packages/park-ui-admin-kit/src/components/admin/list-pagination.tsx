@@ -15,11 +15,14 @@ import { IconButton } from '../ui/button';
 import * as Pagination from '../ui/pagination';
 import * as Select from '../ui/select';
 
+// On a phone the way to many pages takes a line of its own.
 const wrapper = css({
   alignItems: 'center',
+  columnGap: '4',
   display: 'flex',
-  gap: '4',
+  flexWrap: 'wrap',
   justifyContent: 'flex-end',
+  rowGap: '2',
 });
 const perPage = css({
   alignItems: 'center',
