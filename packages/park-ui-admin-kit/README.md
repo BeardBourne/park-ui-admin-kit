@@ -254,6 +254,7 @@ system's additions, so they work with either.
 
 The lists of `Select`, `Combobox` and `Menu` open above the dialog they stand in, also in a dialog opened from a dialog:
 the stock theme puts them at the `popover` z-index, where Park UI's recipes have `dropdown`, which is below `modal`.
+A `Tooltip` is above all of them, at `tooltip`, where Park UI's recipe has no z-index.
 Recipes of your own replace that, so do the same in them; the kit's own inputs (`AutocompleteInput`,
 `AutocompleteArrayInput`, `SelectInput`, `ScopeSwitcher`) are above dialogs with any recipes.
 

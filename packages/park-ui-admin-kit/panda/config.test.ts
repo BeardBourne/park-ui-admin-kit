@@ -117,7 +117,7 @@ describe('the layers of the stock theme', () => {
 
   /** The z-index of an open part, `layerIndex` being how many dialogs and lists are open below it, as Ark counts. */
   const openLayer = (
-    recipe: 'combobox' | 'dialog' | 'menu' | 'popover' | 'select',
+    recipe: 'combobox' | 'dialog' | 'menu' | 'popover' | 'select' | 'tooltip',
     layerIndex: number
   ) => {
     const content: Record<string, unknown> = {
@@ -168,6 +168,18 @@ describe('the layers of the stock theme', () => {
       expect(openLayer(list, 5)).toBeLessThan(layerOf('tooltip'));
     }
   );
+
+  it('shows a tooltip above dialogs, popovers and lists, however many are open', () => {
+    for (const below of [
+      'combobox',
+      'dialog',
+      'menu',
+      'popover',
+      'select',
+    ] as const) {
+      expect(openLayer('tooltip', 0)).toBeGreaterThan(openLayer(below, 5));
+    }
+  });
 });
 
 describe('raParkUiViteAlias', () => {
