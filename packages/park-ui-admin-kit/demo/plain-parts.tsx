@@ -9,9 +9,10 @@ import {
   Dialog,
   Menu,
   Select,
+  Tooltip,
 } from '../src/components/ui';
 
-// The plain parts of `park-ui-admin-kit/ui` in a dialog, and in a dialog opened from it: their lists open above both.
+// The plain parts of `park-ui-admin-kit/ui` in a dialog, and in a dialog opened from it: their lists and tooltips open above both.
 const rooms = ['Harbor room', 'Garden room', 'Library'];
 
 function RoomSelect() {
@@ -122,6 +123,9 @@ function BookingDialog({
             <Dialog.Footer>
               {children}
               <MoreMenu />
+              <Tooltip content="Nothing is booked in the demo">
+                <Button>Book</Button>
+              </Tooltip>
             </Dialog.Footer>
             <Dialog.CloseTrigger asChild>
               <CloseButton />

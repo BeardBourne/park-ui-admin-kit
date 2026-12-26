@@ -4,7 +4,7 @@ import { slotRecipes } from './recipes';
 import { plugin as stockParkUiPlugin, preset as upstreamPreset } from './stock';
 
 const { extend } = upstreamPreset.theme;
-const { checkbox, combobox, menu, select } = extend.slotRecipes;
+const { checkbox, combobox, menu, select, tooltip } = extend.slotRecipes;
 if (checkbox.variants === undefined) {
   throw new Error('The stock theme’s checkbox has no variants');
 }
@@ -19,8 +19,8 @@ const listLayer = 'calc({zIndex.popover} + var(--layer-index, 0))';
 //
 // Upstream nests the styles of the solid checkbox, its default, one level too deep. Panda drops them, and the box
 // never shows. It also puts the lists of select, combobox and menu at `dropdown`, below `modal`, so they open behind the
-// dialog they stand in. Both are mended here, because `./stock` is upstream's own copy
-// (`scripts/sync-park-ui-preset.sh`).
+// dialog they stand in, and gives the tooltip no layer at all, so it is hidden behind one too. All of it is mended here,
+// because `./stock` is upstream's own copy (`scripts/sync-park-ui-preset.sh`).
 export const stockParkUiPreset = {
   ...upstreamPreset,
   theme: {
@@ -62,6 +62,13 @@ export const stockParkUiPreset = {
           base: {
             ...select.base,
             content: { ...select.base?.content, zIndex: listLayer },
+          },
+        },
+        tooltip: {
+          ...tooltip,
+          base: {
+            ...tooltip.base,
+            content: { ...tooltip.base?.content, zIndex: 'tooltip' },
           },
         },
       },
