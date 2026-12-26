@@ -19,6 +19,7 @@ import {
   TextInput,
 } from '../src';
 import { Button } from '../src/components/ui/button';
+import { PlainPartsButton } from './plain-parts';
 
 // A `tasks` resource with no create, edit or show page: its list opens them in dialogs. The URL drives them (row
 // click → `/tasks/1/show`, `<EditButton>` → `/tasks/1`, `<CreateButton>` → `/tasks/create`), so Back closes them.
@@ -76,6 +77,7 @@ function TaskList() {
     <List
       actions={
         <div className={actionsClass}>
+          <PlainPartsButton />
           <QuickAddButton />
           <CreateButton />
         </div>

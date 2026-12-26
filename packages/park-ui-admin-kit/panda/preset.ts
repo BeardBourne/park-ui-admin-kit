@@ -4,17 +4,23 @@ import { slotRecipes } from './recipes';
 import { plugin as stockParkUiPlugin, preset as upstreamPreset } from './stock';
 
 const { extend } = upstreamPreset.theme;
-const { checkbox } = extend.slotRecipes;
+const { checkbox, combobox, menu, select } = extend.slotRecipes;
 if (checkbox.variants === undefined) {
   throw new Error('The stock theme’s checkbox has no variants');
 }
 const { solid } = checkbox.variants.variant;
 
+// Above every dialog, as Park UI's popover, and above what the list itself was opened from: Ark counts the open layers
+// in `--layer-index`, which the dialog adds to its own.
+const listLayer = 'calc({zIndex.popover} + var(--layer-index, 0))';
+
 // The vendored Park UI 1.x theme, shipped with the kit so the stock look needs no separate package. `withRaParkUi`
 // includes it by default; pass `theme: 'none'` to supply your own Park UI recipes instead.
 //
 // Upstream nests the styles of the solid checkbox, its default, one level too deep. Panda drops them, and the box
-// never shows. That is mended here, because `./stock` is upstream's own copy (`scripts/sync-park-ui-preset.sh`).
+// never shows. It also puts the lists of select, combobox and menu at `dropdown`, below `modal`, so they open behind the
+// dialog they stand in. Both are mended here, because `./stock` is upstream's own copy
+// (`scripts/sync-park-ui-preset.sh`).
 export const stockParkUiPreset = {
   ...upstreamPreset,
   theme: {
@@ -31,6 +37,31 @@ export const stockParkUiPreset = {
               ...checkbox.variants.variant,
               solid: { ...solid, control: solid.control.control },
             },
+          },
+        },
+        combobox: {
+          ...combobox,
+          base: {
+            ...combobox.base,
+            content: { ...combobox.base?.content, zIndex: listLayer },
+          },
+        },
+        menu: {
+          ...menu,
+          base: {
+            ...menu.base,
+            // The recipe adds `--layer-index` to it.
+            content: {
+              ...menu.base?.content,
+              '--menu-z-index': 'zIndex.popover',
+            },
+          },
+        },
+        select: {
+          ...select,
+          base: {
+            ...select.base,
+            content: { ...select.base?.content, zIndex: listLayer },
           },
         },
       },

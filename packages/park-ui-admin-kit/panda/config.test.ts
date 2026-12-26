@@ -110,6 +110,66 @@ describe('withRaParkUi', () => {
   });
 });
 
+describe('the layers of the stock theme', () => {
+  const { slotRecipes, tokens } = stockParkUiPreset.theme.extend;
+  const layerOf = (name: keyof typeof tokens.zIndex) =>
+    Number(tokens.zIndex[name].value);
+
+  /** The z-index of an open part, `layerIndex` being how many dialogs and lists are open below it, as Ark counts. */
+  const openLayer = (
+    recipe: 'combobox' | 'dialog' | 'menu' | 'popover' | 'select',
+    layerIndex: number
+  ) => {
+    const content: Record<string, unknown> = {
+      '--z-index-popover': 'zIndex.popover',
+      '--layer-index': layerIndex,
+      ...slotRecipes[recipe].base?.content,
+    };
+    // `calc(a + b)`, a token or a variable, down to its number.
+    const valueOf = (value: string): number => {
+      const [, sum] = /^calc\((.*)\)$/.exec(value) ?? [];
+      if (sum !== undefined) {
+        return sum
+          .split(' + ')
+          .reduce((total, part) => total + valueOf(part), 0);
+      }
+      const [, variable] = /^var\((--[\w-]+)/.exec(value) ?? [];
+      if (variable !== undefined) {
+        return valueOf(String(content[variable]));
+      }
+      const token = Object.keys(tokens.zIndex).find((name) =>
+        [name, `zIndex.${name}`, `{zIndex.${name}}`].includes(value)
+      );
+      return token === undefined
+        ? Number(value)
+        : layerOf(token as keyof typeof tokens.zIndex);
+    };
+    return valueOf(String(content.zIndex));
+  };
+
+  it.each(['combobox', 'menu', 'select'] as const)(
+    'opens the list of a %s above the dialog it stands in',
+    (list) => {
+      expect(openLayer('dialog', 0)).toBe(layerOf('modal'));
+      expect(openLayer(list, 1)).toBeGreaterThan(openLayer('dialog', 0));
+      // A dialog opened from a dialog, and a popover.
+      expect(openLayer(list, 2)).toBeGreaterThan(openLayer('dialog', 1));
+      expect(openLayer(list, 1)).toBeGreaterThan(openLayer('popover', 0));
+      // Ark drops `--layer-index` as soon as the list closes, while it still fades out.
+      expect(openLayer(list, 0)).toBeGreaterThan(openLayer('dialog', 1));
+    }
+  );
+
+  it.each(['combobox', 'menu', 'select'] as const)(
+    'keeps the list of a %s above the sticky parts and below toasts and tooltips',
+    (list) => {
+      expect(openLayer(list, 0)).toBeGreaterThan(layerOf('sticky'));
+      expect(openLayer(list, 5)).toBeLessThan(layerOf('toast'));
+      expect(openLayer(list, 5)).toBeLessThan(layerOf('tooltip'));
+    }
+  );
+});
+
 describe('raParkUiViteAlias', () => {
   it('points the kit’s styled-system imports at the given directory', () => {
     const [alias] = raParkUiViteAlias('/app/styled-system');
