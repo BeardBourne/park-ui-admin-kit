@@ -250,9 +250,13 @@ kit's styled-system imports at your generated output, so class names and default
 Components may use only Park UI's own variants (`solid`, `outline`, `plain`, `colorPalette`, …), never a design
 system's additions, so they work with either.
 
-`DataTable` takes the `table` recipe's `variant` and `size`, to match the app's other tables. The listboxes of
-`AutocompleteInput`, `AutocompleteArrayInput` and `SelectInput` sit at the `popover` z-index, above dialogs (the
-recipes' `dropdown` is below `modal`), so these inputs work in `CreateDialog` and `EditDialog`.
+`DataTable` takes the `table` recipe's `variant` and `size`, to match the app's other tables.
+
+The lists of `Select`, `Combobox` and `Menu` open above the dialog they stand in, also in a dialog opened from a dialog:
+the stock theme puts them at the `popover` z-index, where Park UI's recipes have `dropdown`, which is below `modal`.
+Recipes of your own replace that, so do the same in them; the kit's own inputs (`AutocompleteInput`,
+`AutocompleteArrayInput`, `SelectInput`, `ScopeSwitcher`) are above dialogs with any recipes.
+
 `AutocompleteInput`'s `noResultsText` replaces the listbox's 「no results」.
 
 ## Languages
