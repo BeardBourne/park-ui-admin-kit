@@ -24,6 +24,7 @@ import { fieldsData, fieldsResources } from './fields';
 import { guessersData, guessersResource } from './guessers';
 import { historyResource, versioned } from './history';
 import { commentsResource, inputsData } from './inputs';
+import { i18nProvider } from './languages';
 import { morePosts, PostList } from './list-tools';
 import {
   recordActionsData,
@@ -177,6 +178,7 @@ if (root !== null) {
       <Admin
         dataProvider={withMemberActions(versioned(dataProvider))}
         authProvider={authProvider}
+        i18nProvider={i18nProvider}
       >
         <Resource
           name="posts"

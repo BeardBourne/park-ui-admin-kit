@@ -261,8 +261,54 @@ Recipes of your own replace that, so do the same in them; the kit's own inputs (
 
 ## Languages
 
-The kit's texts are the keys of `defaultMessages`, in English: react-admin's own (`ra.*`) and the kit's (`ra_park_ui.*`).
-The names of buttons that only show an icon are among them. For another language, give your `i18nProvider` the same keys.
+The kit speaks English by default. Its texts are also there in Japanese, Simplified Chinese, Korean and Spanish, each
+as an entry of its own, so an app carries only the languages it imports:
+
+| Entry                            | Texts        | Language           |
+| -------------------------------- | ------------ | ------------------ |
+| `park-ui-admin-kit/languages/ja` | `jaMessages` | Japanese           |
+| `park-ui-admin-kit/languages/zh` | `zhMessages` | Simplified Chinese |
+| `park-ui-admin-kit/languages/ko` | `koMessages` | Korean             |
+| `park-ui-admin-kit/languages/es` | `esMessages` | Spanish            |
+
+Give `createI18nProvider` the languages of your app. It begins with the first; with more than one, the header shows a
+menu to switch, and the browser remembers the choice. For an app in a single language, give it only that one.
+
+```tsx
+import { Admin, createI18nProvider, defaultMessages } from 'park-ui-admin-kit';
+import { jaMessages } from 'park-ui-admin-kit/languages/ja';
+
+const i18nProvider = createI18nProvider([
+  { locale: 'en', name: 'English', messages: defaultMessages },
+  { locale: 'ja', name: '日本語', messages: jaMessages },
+]);
+
+<Admin i18nProvider={i18nProvider} dataProvider={dataProvider}>
+  …
+</Admin>;
+```
+
+From a page of your own, `useLocaleState` of `ra-core` reads and switches the language.
+
+**To change single words,** or to add the names of your resources and fields, put your own texts after the kit's:
+
+```ts
+{
+  locale: 'es',
+  name: 'Español',
+  messages: {
+    ...esMessages,
+    'ra.action.create': 'Añadir',
+    'resources.posts.name': 'Entrada |||| Entradas',
+    'resources.posts.fields.title': 'Título',
+  },
+}
+```
+
+The keys are those of `defaultMessages`: react-admin's own (`ra.*`) and the kit's (`ra_park_ui.*`), the names of buttons
+that only show an icon among them. `%{name}` stands for a value, and `||||` parts the form for one from the form for
+many. For another language, translate `defaultMessages`. The texts are plain objects with flat keys, so an
+`i18nProvider` of your own can use them too. `demo/languages.ts` has all five languages.
 
 ## Consumer Panda setup
 
